@@ -1152,10 +1152,17 @@ function doPost(e) {
         if (!state.webhookUrl) return null;
         const res = await fetch(state.webhookUrl, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(Object.assign({ action, token: sessionToken }, payload))
         });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('Google Apps Script JSON yerine HTML döndü. Erişim izni "Herkes" değil veya proje yetkilendirilmedi.');
+        }
         if (data && data.authError) {
           sessionToken = '';
           currentUser = null;
@@ -1395,7 +1402,7 @@ function doPost(e) {
             await refreshServerData();
             return;
           } catch (err) {
-            errEl.textContent = 'Sunucuya bağlanılamadı. Drive Web App URL ayarını kontrol edin.';
+            errEl.textContent = err && err.message ? err.message : 'Sunucuya bağlanılamadı. Drive Web App URL ayarını kontrol edin.';
             errEl.classList.remove('hidden');
             return;
           }

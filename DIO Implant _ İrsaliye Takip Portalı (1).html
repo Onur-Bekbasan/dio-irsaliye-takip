@@ -1,4 +1,709 @@
-// ============================================================
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DIO Implant | İrsaliye Takip Portalı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            dio: {
+              50: '#EEF0FA',
+              100: '#DCE0F5',
+              200: '#BAC2EB',
+              500: '#4E56A8',
+              600: '#454C98',
+              700: '#353B7D',
+              800: '#272C5E',
+              900: '#1B1F42'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F4F6FB;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 4px 20px rgba(27, 31, 66, 0.05);
+    }
+    .folder-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .folder-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(69, 76, 152, 0.12);
+      border-color: #BAC2EB;
+    }
+    .tab-pill-active {
+      background-color: #454C98;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(69, 76, 152, 0.28);
+    }
+    .toast-enter {
+      animation: slideUp 0.24s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .safe-bottom {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toastInner" class="toast-enter flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-medium shadow-xl border"></div>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#F4F6FB] via-[#EEF0FA] to-[#E5E9F8]">
+    <div class="w-full max-w-md glass-card rounded-3xl overflow-hidden relative">
+      <div class="absolute top-3.5 right-3.5 z-10 flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+        <button type="button" data-lang-btn="tr" class="lang-btn px-2 py-1 text-[11px] font-bold rounded-md transition bg-dio-600 text-white">TR</button>
+        <button type="button" data-lang-btn="en" class="lang-btn px-2 py-1 text-[11px] font-bold rounded-md transition text-slate-600 hover:text-slate-900">EN</button>
+      </div>
+      <div class="px-6 pt-10 pb-5 text-center bg-white border-b border-slate-100">
+        <div class="flex items-center justify-center gap-2.5 mb-2" id="loginLogoWrap">
+          <img
+            src="https://res.cloudinary.com/drjz8v617/image/upload/dio-logo-original.webp"
+            alt="DIO Implant"
+            class="h-10 w-auto object-contain"
+            onerror="this.style.display='none'; document.getElementById('loginLogoSvg').classList.remove('hidden');"
+          />
+          <svg id="loginLogoSvg" class="hidden h-9 w-auto" viewBox="0 0 132 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DIO Implant">
+            <path d="M4 5H21C31.5 5 39 12.2 39 21C39 29.8 31.5 37 21 37H4V5ZM12.5 12V30H20.5C26.5 30 30.2 26.2 30.2 21C30.2 15.8 26.5 12 20.5 12H12.5Z" fill="#454C98"/>
+            <path d="M55 6C55 6 62 12.5 62 16.5C62 20.2 58.9 22.8 55 22.8C51.1 22.8 48 20.2 48 16.5C48 12.5 55 6 55 6Z" fill="#454C98"/>
+            <path d="M55 37C55 37 48 30.5 48 26.5C48 22.8 51.1 20.2 55 20.2C58.9 20.2 62 22.8 62 26.5C62 30.5 55 37 55 37Z" fill="#454C98"/>
+            <path d="M98 4C110.2 4 119 11.4 119 21C119 30.6 110.2 38 98 38C85.8 38 77 30.6 77 21C77 11.4 85.8 4 98 4ZM98 11.5C91 11.5 86 15.6 86 21C86 26.4 91 30.5 98 30.5C105 30.5 110 26.4 110 21C110 15.6 105 11.5 98 11.5Z" fill="#454C98"/>
+          </svg>
+        </div>
+        <h1 class="text-lg font-extrabold tracking-tight text-dio-800">İRSALİYE TAKİP PORTALI</h1>
+      </div>
+
+      <div class="p-6">
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1.5">Kullanıcı Adı</label>
+            <input
+              id="loginUsername"
+              type="text"
+              autocomplete="username"
+              required
+              placeholder="Kullanıcı adınız"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 focus:ring-2 focus:ring-dio-100 outline-none transition"
+            />
+          </div>
+
+          <div id="loginRegionWrap">
+            <label for="loginRegion" class="block text-xs font-semibold text-slate-700 mb-1.5">Bölge</label>
+            <select
+              id="loginRegion"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 focus:ring-2 focus:ring-dio-100 outline-none transition"
+            ></select>
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">Şifre</label>
+            <div class="relative">
+              <input
+                id="loginPassword"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="••••••"
+                class="w-full px-3.5 py-2.5 pr-16 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 focus:ring-2 focus:ring-dio-100 outline-none transition"
+              />
+              <button
+                type="button"
+                id="toggleLoginPwd"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-dio-600 hover:text-dio-800"
+              >Göster</button>
+            </div>
+          </div>
+
+          <p id="loginError" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+
+          <button
+            type="submit"
+            class="w-full py-3 rounded-xl bg-dio-600 hover:bg-dio-700 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-dio-600/20 transition"
+          >
+            Giriş Yap
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img
+            src="https://res.cloudinary.com/drjz8v617/image/upload/dio-logo-original.webp"
+            alt="DIO"
+            class="h-7 w-auto object-contain shrink-0"
+            onerror="this.style.display='none'; document.getElementById('headerLogoSvg').classList.remove('hidden');"
+          />
+          <svg id="headerLogoSvg" class="hidden h-6 w-auto shrink-0" viewBox="0 0 132 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 5H21C31.5 5 39 12.2 39 21C39 29.8 31.5 37 21 37H4V5ZM12.5 12V30H20.5C26.5 30 30.2 26.2 30.2 21C30.2 15.8 26.5 12 20.5 12H12.5Z" fill="#454C98"/>
+            <path d="M55 6C55 6 62 12.5 62 16.5C62 20.2 58.9 22.8 55 22.8C51.1 22.8 48 20.2 48 16.5C48 12.5 55 6 55 6Z" fill="#454C98"/>
+            <path d="M55 37C55 37 48 30.5 48 26.5C48 22.8 51.1 20.2 55 20.2C58.9 20.2 62 22.8 62 26.5C62 30.5 55 37 55 37Z" fill="#454C98"/>
+            <path d="M98 4C110.2 4 119 11.4 119 21C119 30.6 110.2 38 98 38C85.8 38 77 30.6 77 21C77 11.4 85.8 4 98 4ZM98 11.5C91 11.5 86 15.6 86 21C86 26.4 91 30.5 98 30.5C105 30.5 110 26.4 110 21C110 15.6 105 11.5 98 11.5Z" fill="#454C98"/>
+          </svg>
+          <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+          <div class="truncate">
+            <div class="text-sm font-extrabold text-dio-800 leading-tight truncate">İRSALİYE TAKİP</div>
+            <div id="headerSubtitle" class="text-[11px] text-slate-500 truncate"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+            <button type="button" data-lang-btn="tr" class="lang-btn px-2 py-1 text-[11px] font-bold rounded-md transition bg-dio-600 text-white">TR</button>
+            <button type="button" data-lang-btn="en" class="lang-btn px-2 py-1 text-[11px] font-bold rounded-md transition text-slate-600 hover:text-slate-900">EN</button>
+          </div>
+          <button
+            type="button"
+            id="openPwdModalBtn"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+          >
+            Şifre
+          </button>
+          <button
+            type="button"
+            id="logoutBtn"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition"
+          >
+            Çıkış
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 pb-24 md:pb-8">
+
+      <!-- ==================== SALES REP PANEL ==================== -->
+      <section id="salesPanel" class="hidden space-y-5">
+        <!-- Quick Welcome Banner -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-dio-700 to-dio-500 text-white border-0">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-dio-100 uppercase tracking-wider" id="salesRegionBadge">BÖLGE</div>
+              <h2 class="text-xl font-extrabold mt-0.5" id="salesGreeting">Hoş geldiniz</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur text-center">
+                <div class="text-lg font-extrabold leading-none" id="salesDeliveryCount">0</div>
+                <div class="text-[10px] text-dio-100 mt-1">Teslim</div>
+              </div>
+              <div class="px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur text-center">
+                <div class="text-lg font-extrabold leading-none" id="salesReturnCount">0</div>
+                <div class="text-[10px] text-dio-100 mt-1">İade</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sales Desktop/Tablet Tabs -->
+        <div class="hidden md:flex items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 w-fit">
+          <button type="button" data-sales-tab="home" class="sales-tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition tab-pill-active">Ana Sayfa</button>
+          <button type="button" data-sales-tab="delivery" class="sales-tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100">Ürün Teslimi</button>
+          <button type="button" data-sales-tab="return" class="sales-tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100">Ürün İadesi</button>
+          <button type="button" data-sales-tab="history" class="sales-tab-btn px-4 py-2 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100">Geçmiş Teslimatlar</button>
+        </div>
+
+        <!-- Sales Tab: Home -->
+        <div id="salesTabHome" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button type="button" data-jump-sales="delivery" class="folder-card text-left glass-card rounded-2xl p-5 flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">1. Ürün Teslimi</h3>
+                <p class="text-xs text-slate-500 mt-1">Klinik adı, irsaliye no, teslim alan ve irsaliye fotoğrafıyla yeni teslimat kaydı oluşturun.</p>
+                <span class="inline-block mt-3 text-xs font-bold text-emerald-700">Teslimat Başlat →</span>
+              </div>
+            </button>
+
+            <button type="button" data-jump-sales="return" class="folder-card text-left glass-card rounded-2xl p-5 flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">2. Ürün İadesi Al</h3>
+                <p class="text-xs text-slate-500 mt-1">Önceden teslim edilen irsaliye numarasına istinaden değişim / iade ürün kaydı ve fotoğraf ekleyin.</p>
+                <span class="inline-block mt-3 text-xs font-bold text-amber-700">İade Kaydet →</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Recent 3 records preview -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800">Ürün Teslim</h3>
+              <button type="button" data-jump-sales="history" class="text-xs font-semibold text-dio-600 hover:underline">Tümünü Gör</button>
+            </div>
+            <div id="salesRecentList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Sales Tab: Delivery Form -->
+        <div id="salesTabDelivery" class="hidden">
+          <div class="glass-card rounded-2xl p-5 max-w-2xl">
+            <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">TESLİMAT</span>
+              <h3 class="text-base font-bold text-slate-900">Yeni Ürün Teslimi Kaydı</h3>
+            </div>
+
+            <form id="deliveryForm" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Klinik Adı *</label>
+                  <input id="delClinic" type="text" required placeholder="Örn: DentPlus Diş Kliniği" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">İrsaliye Numarası *</label>
+                  <input id="delWaybill" type="text" required placeholder="Örn: IRS-2026-1045" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Teslim Alan Kişi *</label>
+                <input id="delReceiver" type="text" required placeholder="Örn: Dt. Mehmet Kaya" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase" />
+              </div>
+
+              <!-- Photo Picker (Camera or Gallery) -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">İrsaliye Fotoğrafı *</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <button type="button" id="delCameraBtn" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-dashed border-dio-200 bg-dio-50 hover:bg-dio-100 text-dio-700 text-xs font-bold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Kamera ile Çek
+                  </button>
+                  <input type="file" id="delCameraInput" accept="image/*" capture="environment" class="hidden" />
+                  <label class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Galeriden Seç
+                    <input type="file" id="delGalleryInput" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+                <div id="delPhotoPreviewWrap" class="hidden mt-3 relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                  <img id="delPhotoPreview" alt="İrsaliye önizleme" class="w-full max-h-60 object-contain" />
+                  <button type="button" id="delClearPhoto" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-xs font-semibold">Kaldır</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Açıklama</label>
+                <textarea id="delNotes" rows="3" placeholder="Örn: 12 adet UFII implant seti ve cerrahi kit teslim edildi." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase resize-none"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md transition">
+                Teslimatı Kaydet ve Arşivle
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Sales Tab: Return Form -->
+        <div id="salesTabReturn" class="hidden">
+          <div class="glass-card rounded-2xl p-5 max-w-2xl">
+            <div class="flex items-center gap-2.5 mb-3 pb-3 border-b border-slate-100">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold">İADE / DEĞİŞİM</span>
+              <h3 class="text-base font-bold text-slate-900">Ürün İadesi Kaydı</h3>
+            </div>
+            <div class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+              Değişim / iade form numarası bulunmadığı için, ürünler <strong>önceden teslim edilen irsaliye numarasına istinaden</strong> kaydedilir.
+            </div>
+
+            <form id="returnForm" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Klinik Adı *</label>
+                  <input id="retClinic" type="text" required placeholder="Örn: DentPlus Diş Kliniği" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">İstinaden İrsaliye No *</label>
+                  <input id="retWaybill" list="deliveredWaybillsList" type="text" required placeholder="Teslim edilen irsaliye no" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase" />
+                  <datalist id="deliveredWaybillsList"></datalist>
+                </div>
+              </div>
+
+              <!-- Photo Picker -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">İade Ürün / Belge Fotoğrafı *</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <button type="button" id="retCameraBtn" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Kamera ile Çek
+                  </button>
+                  <input type="file" id="retCameraInput" accept="image/*" capture="environment" class="hidden" />
+                  <label class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Galeriden Seç
+                    <input type="file" id="retGalleryInput" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+                <div id="retPhotoPreviewWrap" class="hidden mt-3 relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                  <img id="retPhotoPreview" alt="İade önizleme" class="w-full max-h-60 object-contain" />
+                  <button type="button" id="retClearPhoto" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-xs font-semibold">Kaldır</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Açıklama *</label>
+                <textarea id="retNotes" required rows="3" placeholder="Örn: IRS-2026-1042 irsaliyesine karşılık 2 adet 4.0x10mm implant boy değişimi için geri alındı." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase resize-none"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-md transition">
+                İade Kaydını Oluştur
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Sales Tab: History -->
+        <div id="salesTabHistory" class="hidden space-y-4">
+          <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center gap-3">
+            <input id="salesHistSearch" type="text" placeholder="Klinik veya irsaliye no ara..." class="flex-1 min-w-[180px] px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none" />
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-hist-filter="all" class="hist-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold tab-pill-active">Tümü</button>
+              <button type="button" data-hist-filter="TESLIM" class="hist-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">Teslim</button>
+              <button type="button" data-hist-filter="IADE" class="hist-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600">İade</button>
+            </div>
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 gap-0.5 ml-auto" role="group" aria-label="Görünüm Modu">
+              <button type="button" data-hist-view="list" title="Liste" class="hist-view-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <span class="hidden sm:inline">Liste</span>
+              </button>
+              <button type="button" data-hist-view="small" title="Küçük Simgeler" class="hist-view-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 2h4v4H2V2zm6 0h4v4H8V2zm6 0h4v4h-4V2zM2 8h4v4H2V8zm6 0h4v4H8V8zm6 0h4v4h-4V8zM2 14h4v4H2v-4zm6 0h4v4H8v-4zm6 0h4v4h-4v-4z"/></svg>
+                <span class="hidden sm:inline">Küçük</span>
+              </button>
+              <button type="button" data-hist-view="medium" title="Orta Simgeler" class="hist-view-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition bg-white text-dio-700 shadow-sm">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 2h7v7H2V2zm9 0h7v7h-7V2zM2 11h7v7H2v-7zm9 0h7v7h-7v-7z"/></svg>
+                <span class="hidden sm:inline">Orta</span>
+              </button>
+              <button type="button" data-hist-view="large" title="Büyük Simgeler" class="hist-view-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition text-slate-600 hover:text-slate-900">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>
+                <span class="hidden sm:inline">Büyük</span>
+              </button>
+            </div>
+          </div>
+          <div id="salesHistoryList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== ADMIN PANEL ==================== -->
+      <section id="adminPanel" class="hidden space-y-5">
+        <!-- Admin Top Sub-Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 overflow-x-auto max-w-full">
+            <button type="button" data-admin-tab="dashboard" class="admin-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition tab-pill-active">Bölgeler Dashboard</button>
+            <button type="button" data-admin-tab="manage" class="admin-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">Bölge &amp; Kullanıcılar</button>
+            <button type="button" data-admin-tab="deploy" class="admin-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">GitHub &amp; Drive Kurulum</button>
+          </div>
+          <button type="button" id="exportCsvBtn" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 shrink-0">
+            <svg class="w-4 h-4 text-dio-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Excel (CSV) İndir
+          </button>
+        </div>
+
+        <!-- Admin Tab 1: Dashboard (PC File System) -->
+        <div id="adminTabDashboard" class="space-y-4">
+          <!-- Top-Left Filter Bar & Small Calendar -->
+          <div class="glass-card rounded-2xl p-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+              <div class="lg:col-span-4">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Hızlı Arama</label>
+                <input id="adminSearch" type="text" placeholder="Bölge, satışçı, irsaliye no veya klinik..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none" />
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Bölge</label>
+                <select id="adminFilterRegion" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none"></select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Satışçı</label>
+                <select id="adminFilterRep" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none"></select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Takvim / Tarih</label>
+                <input id="adminFilterDate" type="date" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none" />
+              </div>
+              <div class="lg:col-span-2 flex gap-2">
+                <select id="adminFilterType" class="flex-1 px-2.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none">
+                  <option value="all">Tümü</option>
+                  <option value="TESLIM">Teslim</option>
+                  <option value="IADE">İade</option>
+                </select>
+                <button type="button" id="adminClearFilters" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600" title="Filtreleri Temizle">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs font-semibold text-slate-500">Toplam İrsaliye Kaydı</div>
+              <div id="kpiTotal" class="text-2xl font-extrabold text-dio-800 mt-1">0</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs font-semibold text-slate-500">Ürün Teslimi</div>
+              <div id="kpiDelivered" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs font-semibold text-slate-500">Ürün İadesi</div>
+              <div id="kpiReturned" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs font-semibold text-slate-500">Aktif Bölge / Satışçı</div>
+              <div id="kpiRegionsReps" class="text-2xl font-extrabold text-slate-800 mt-1">0 / 0</div>
+            </div>
+          </div>
+
+          <!-- File Explorer Breadcrumb & Folder View -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div id="explorerBreadcrumb" class="flex items-center flex-wrap gap-1.5 text-sm font-semibold text-slate-700"></div>
+              <div id="explorerHint" class="text-[11px] font-medium text-slate-500"></div>
+            </div>
+            <div id="explorerContent" class="p-4 sm:p-5"></div>
+          </div>
+        </div>
+
+        <!-- Admin Tab 2: Manage Regions, Sales Reps & Admins -->
+        <div id="adminTabManage" class="hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Regions Box -->
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-sm font-extrabold text-dio-800 mb-3">Bölgeler (Drive Klasörleri)</h3>
+              <form id="addRegionForm" class="flex gap-2 mb-4">
+                <input id="newRegionName" type="text" required placeholder="Örn: Karadeniz" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-dio-600 hover:bg-dio-700 text-white text-xs font-bold shrink-0">Ekle</button>
+              </form>
+              <div id="regionsList" class="space-y-2"></div>
+            </div>
+
+            <!-- Add User / Admin Form -->
+            <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+              <h3 class="text-sm font-extrabold text-dio-800 mb-3">Yeni Satışçı veya Admin Oluştur</h3>
+              <form id="addUserForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Ad Soyad *</label>
+                  <input id="newUserFullName" type="text" required placeholder="Örn: Zeynep Demir" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kullanıcı Adı *</label>
+                  <input id="newUserName" type="text" required placeholder="Örn: zeynep" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none lowercase" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Yetki (Panel) *</label>
+                  <select id="newUserRole" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none">
+                    <option value="sales">Satışçı</option>
+                    <option value="admin">Admin (Yönetici)</option>
+                  </select>
+                </div>
+                <div id="newUserRegionWrap">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Bölge *</label>
+                  <select id="newUserRegion" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">İlk Şifre *</label>
+                  <input id="newUserPassword" type="text" required placeholder="Örn: dio2026" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none" />
+                </div>
+                <div class="flex items-end">
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-dio-600 hover:bg-dio-700 text-white text-sm font-bold transition">Kullanıcıyı Oluştur</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Users Table -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+              <h3 class="text-sm font-extrabold text-slate-800">Kayıtlı Kullanıcılar ve Şifre İşlemleri</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-white border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-5 py-3">Ad Soyad</th>
+                    <th class="px-5 py-3">Kullanıcı Adı</th>
+                    <th class="px-5 py-3">Yetki</th>
+                    <th class="px-5 py-3">Bölge</th>
+                    <th class="px-5 py-3 text-right">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Tab 3: GitHub & Google Drive Setup -->
+        <div id="adminTabDeploy" class="hidden space-y-5">
+          <div class="glass-card rounded-2xl p-5">
+            <h3 class="text-base font-extrabold text-dio-800 mb-1">Google Drive &amp; Çoklu Cihaz Bağlantısı</h3>
+            <p class="text-xs text-slate-500 mb-4">
+              GitHub Pages üzerinde yayınladığınızda, tüm satışçıların mobil telefondan yüklediği fotoğrafların doğrudan Google Drive'ınızdaki <strong>DIO İrsaliye Takip / [Bölge] / [Satışçı]</strong> klasörlerine kaydedilmesi ve tüm telefonların aynı veriyi görmesi için aşağıdaki Apps Script Web App adresini yapıştırın.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="driveWebhookInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none" />
+              <button type="button" id="saveWebhookBtn" class="px-5 py-2.5 rounded-xl bg-dio-600 hover:bg-dio-700 text-white text-sm font-bold shrink-0">Bağlantıyı Kaydet</button>
+            </div>
+            <p id="webhookStatus" class="text-xs mt-2 font-medium text-slate-500"></p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">1. Google Apps Script Kodu (`Code.gs`)</h4>
+                <p class="text-xs text-slate-500">script.google.com → Yeni Proje → Yapıştır → Dağıt (Web Uygulaması, Erişim: Herkes)</p>
+              </div>
+              <button type="button" id="copyScriptBtn" class="px-3.5 py-2 rounded-xl bg-dio-50 hover:bg-dio-100 text-dio-700 text-xs font-bold shrink-0">Kodu Kopyala</button>
+            </div>
+            <pre id="appsScriptCode" class="p-4 rounded-xl bg-slate-900 text-slate-100 text-[11px] leading-relaxed overflow-x-auto max-h-80"></pre>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <h4 class="text-sm font-extrabold text-slate-900 mb-2">2. GitHub Pages ile Ücretsiz Yayınlama (Saha Erişimi)</h4>
+            <ol class="text-xs text-slate-600 space-y-2 list-decimal list-inside">
+              <li><strong>github.com</strong> üzerinde <code>dio-irsaliye-takip</code> adında yeni bir repository açın.</li>
+              <li>Bu HTML dosyasının adını <code>index.html</code> yapıp repository içine yükleyin.</li>
+              <li><strong>Settings → Pages → Branch: main / (root) → Save</strong> seçin; 1 dakika içinde <code>https://kullaniciadiniz.github.io/dio-irsaliye-takip/</code> adresi satışçılarınız için yayında olur.</li>
+              <li>Satışçılar bu linki telefondan açıp <strong>Ana Ekrana Ekle</strong> diyerek mobil uygulama gibi kullanabilir.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation (Sales Rep Only) -->
+    <nav id="salesBottomNav" class="hidden md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 safe-bottom">
+      <div class="grid grid-cols-4 h-16">
+        <button type="button" data-sales-tab="home" class="sales-mobile-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-dio-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          Ana Sayfa
+        </button>
+        <button type="button" data-sales-tab="delivery" class="sales-mobile-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Teslim
+        </button>
+        <button type="button" data-sales-tab="return" class="sales-mobile-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+          İade
+        </button>
+        <button type="button" data-sales-tab="history" class="sales-mobile-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Geçmiş
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- PASSWORD CHANGE MODAL -->
+  <div id="pwdModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-5 shadow-2xl">
+      <h3 class="text-base font-extrabold text-slate-900 mb-1" id="pwdModalTitle">Şifre Değiştir</h3>
+      <p class="text-xs text-slate-500 mb-4" id="pwdModalSub"></p>
+      <form id="pwdModalForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Yeni Şifre</label>
+          <input id="pwdNewInput" type="password" required minlength="4" placeholder="En az 4 karakter" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="pwdModalCancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Vazgeç</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-dio-600 hover:bg-dio-700 text-xs font-bold text-white">Güncelle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRM DELETE MODAL -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-5 shadow-2xl">
+      <h3 class="text-base font-extrabold text-slate-900 mb-1">Onay Gerekli</h3>
+      <p id="confirmModalText" class="text-xs text-slate-600 mb-5"></p>
+      <div class="flex gap-2">
+        <button type="button" id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">İptal</button>
+        <button type="button" id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-3xl flex items-center justify-between text-white mb-3">
+      <div class="min-w-0 pr-3">
+        <div id="lightboxTitle" class="text-sm font-bold truncate"></div>
+        <div id="lightboxMeta" class="text-[11px] text-slate-300 truncate"></div>
+      </div>
+      <button type="button" id="lightboxClose" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0">Kapat ✕</button>
+    </div>
+    <img id="lightboxImg" src="" alt="Fotoğraf önizleme" class="max-h-[78vh] max-w-full rounded-xl object-contain bg-slate-900 border border-white/10" />
+  </div>
+
+  <!-- LIVE CAMERA MODAL -->
+  <div id="cameraModal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur flex flex-col items-center justify-between p-4">
+    <div class="w-full max-w-lg flex items-center justify-between text-white">
+      <div>
+        <div class="text-sm font-bold" id="cameraModalTitle">Canlı Kamera</div>
+        <div class="text-[11px] text-slate-400">İrsaliyeyi çerçeve içine hizalayıp çekin</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="cameraSwitchBtn" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold">Ön / Arka</button>
+        <button type="button" id="cameraCloseBtn" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">Kapat ✕</button>
+      </div>
+    </div>
+
+    <div class="w-full max-w-lg flex-1 flex items-center justify-center my-4 min-h-0">
+      <div class="relative w-full max-h-[65vh] rounded-2xl overflow-hidden bg-black border border-white/15 flex items-center justify-center">
+        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full max-h-[65vh] object-contain"></video>
+        <div id="cameraErrorBox" class="hidden p-6 text-center text-slate-200 space-y-3">
+          <p class="text-sm font-semibold text-amber-300" id="cameraErrorText">Kameraya erişilemedi.</p>
+          <p class="text-xs text-slate-400">Tarayıcı kamera iznini kontrol edin veya telefonunuzun yerleşik kamera uygulamasını açın.</p>
+          <button type="button" id="cameraFallbackFileBtn" class="px-4 py-2.5 rounded-xl bg-dio-600 hover:bg-dio-700 text-white text-xs font-bold">Cihaz Kamerasını / Dosyayı Aç</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="w-full max-w-lg flex items-center justify-center pb-2">
+      <button type="button" id="cameraCaptureBtn" class="w-16 h-16 rounded-full bg-white border-4 border-slate-300 shadow-lg active:scale-95 transition flex items-center justify-center" title="Fotoğraf Çek">
+        <span class="w-12 h-12 rounded-full bg-white border-2 border-dio-600"></span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'dio_irsaliye_state_v1';
+
+      const APPS_SCRIPT_TEMPLATE = `// ============================================================
 // DIO IMPLANT - İRSALİYE TAKİP PORTALI
 // Güvenli Sunucu Tarafı Doğrulama + Canlı Google Sheet & Drive
 // ============================================================
@@ -330,3 +1035,1706 @@ function doPost(e) {
     return jsonOut({ ok: false, error: err.message });
   }
 }
+`;
+
+      function makeDemoPhotoSvg(title, waybill, clinic, dateStr, isReturn) {
+        const bg = isReturn ? '#FFFBEB' : '#ECFDF5';
+        const accent = isReturn ? '#D97706' : '#059669';
+        const badge = isReturn ? 'ÜRÜN İADE / DEĞİŞİM' : 'TESLİM İRSALİYESİ';
+        const safe = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="540" viewBox="0 0 800 540">
+          <rect width="800" height="540" fill="${bg}"/>
+          <rect x="40" y="36" width="720" height="468" rx="18" fill="#FFFFFF" stroke="${accent}" stroke-width="4"/>
+          <rect x="40" y="36" width="720" height="86" rx="18" fill="${accent}"/>
+          <rect x="40" y="100" width="720" height="22" fill="${accent}"/>
+          <text x="72" y="88" font-family="Arial,sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF">DIO IMPLANT • ${badge}</text>
+          <text x="72" y="182" font-family="Arial,sans-serif" font-size="20" fill="#64748B">İRSALİYE NUMARASI</text>
+          <text x="72" y="220" font-family="Arial,sans-serif" font-size="36" font-weight="bold" fill="#1E293B">${safe(waybill)}</text>
+          <line x1="72" y1="248" x2="728" y2="248" stroke="#E2E8F0" stroke-width="2"/>
+          <text x="72" y="295" font-family="Arial,sans-serif" font-size="18" fill="#64748B">KLİNİK ADI</text>
+          <text x="72" y="330" font-family="Arial,sans-serif" font-size="28" font-weight="bold" fill="#1E293B">${safe(clinic)}</text>
+          <text x="72" y="392" font-family="Arial,sans-serif" font-size="18" fill="#64748B">BELGE NOTU / SATIŞÇI</text>
+          <text x="72" y="425" font-family="Arial,sans-serif" font-size="22" fill="#334155">${safe(title)}</text>
+          <text x="728" y="472" text-anchor="end" font-family="Arial,sans-serif" font-size="18" fill="#64748B">${safe(dateStr)} • Örnek Önizleme</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+
+      const DEFAULT_STATE = {
+        webhookUrl: '',
+        regions: ['Marmara', 'Ege', 'İç Anadolu', 'Akdeniz', 'Güneydoğu', 'Karadeniz'],
+        users: [
+          { id: 'u1', username: 'admin', fullName: 'Merkez Yönetici', role: 'admin', region: 'Tüm Bölgeler', password: 'admin123' },
+          { id: 'u2', username: 'ahmet', fullName: 'Ahmet Yılmaz', role: 'sales', region: 'Marmara', password: '1234' },
+          { id: 'u3', username: 'ayse', fullName: 'Ayşe Kaya', role: 'sales', region: 'Marmara', password: '1234' },
+          { id: 'u4', username: 'mehmet', fullName: 'Mehmet Demir', role: 'sales', region: 'Ege', password: '1234' },
+          { id: 'u5', username: 'elif', fullName: 'Elif Şahin', role: 'sales', region: 'İç Anadolu', password: '1234' }
+        ],
+        records: [
+          {
+            id: 'r1',
+            type: 'TESLIM',
+            region: 'Marmara',
+            repId: 'u2',
+            repName: 'Ahmet Yılmaz',
+            clinic: 'DENTPLUS KADIKÖY KLİNİĞİ',
+            waybillNo: 'IRS-2026-1042',
+            receiver: 'DT. KEREM ARSLAN',
+            notes: '15 ADET UFII İMPLANT VE PROTETİK PARÇALAR TESLİM EDİLDİ.',
+            date: '2026-12-22',
+            time: '10:35',
+            fileName: 'IRS-2026-1042_DentPlusKadikoy_TESLIM_2026-12-22.jpg',
+            photo: makeDemoPhotoSvg('Ahmet Yılmaz • Teslim Alan: Dt. Kerem Arslan', 'IRS-2026-1042', 'DentPlus Kadıköy Kliniği', '2026-12-22 10:35', false)
+          },
+          {
+            id: 'r2',
+            type: 'IADE',
+            region: 'Marmara',
+            repId: 'u2',
+            repName: 'Ahmet Yılmaz',
+            clinic: 'DENTPLUS KADIKÖY KLİNİĞİ',
+            waybillNo: 'IRS-2026-1042',
+            receiver: '',
+            notes: 'IRS-2026-1042 İRSALİYESİNE KARŞILIK 2 ADET 4.0X10MM BOY DEĞİŞİMİ İÇİN ALINDI.',
+            date: '2026-12-22',
+            time: '14:20',
+            fileName: 'IRS-2026-1042_DentPlusKadikoy_IADE_2026-12-22.jpg',
+            photo: makeDemoPhotoSvg('Ahmet Yılmaz • İstinaden: IRS-2026-1042', 'IRS-2026-1042', 'DentPlus Kadıköy Kliniği', '2026-12-22 14:20', true)
+          },
+          {
+            id: 'r3',
+            type: 'TESLIM',
+            region: 'Ege',
+            repId: 'u4',
+            repName: 'Mehmet Demir',
+            clinic: 'EGE SMİLE AĞIZ VE DİŞ SAĞLIĞI',
+            waybillNo: 'IRS-2026-2011',
+            receiver: 'DR. SELİN ÖZTÜRK',
+            notes: 'CERRAHİ SET VE 20 ADET İMPLANT TESLİM EDİLDİ.',
+            date: '2026-12-21',
+            time: '11:10',
+            fileName: 'IRS-2026-2011_EgeSmile_TESLIM_2026-12-21.jpg',
+            photo: makeDemoPhotoSvg('Mehmet Demir • Teslim Alan: Dr. Selin Öztürk', 'IRS-2026-2011', 'Ege Smile Ağız ve Diş Sağlığı', '2026-12-21 11:10', false)
+          },
+          {
+            id: 'r4',
+            type: 'TESLIM',
+            region: 'İç Anadolu',
+            repId: 'u5',
+            repName: 'Elif Şahin',
+            clinic: 'BAŞKENT DENTAL MERKEZ',
+            waybillNo: 'IRS-2026-3089',
+            receiver: 'DT. BURAK ÇELİK',
+            notes: 'DİJİTAL ÖLÇÜM PARÇALARI VE İMPLANT SİPARİŞİ TESLİM EDİLDİ.',
+            date: '2026-12-20',
+            time: '16:05',
+            fileName: 'IRS-2026-3089_BaskentDental_TESLIM_2026-12-20.jpg',
+            photo: makeDemoPhotoSvg('Elif Şahin • Teslim Alan: Dt. Burak Çelik', 'IRS-2026-3089', 'Başkent Dental Merkez', '2026-12-20 16:05', false)
+          }
+        ]
+      };
+
+      let state = loadState();
+      let currentUser = null;
+      let currentSalesTab = 'home';
+      let currentAdminTab = 'dashboard';
+      let histFilter = 'all';
+      let histViewMode = state.histViewMode || 'medium';
+      let delPhotoData = '';
+      let retPhotoData = '';
+      let explorerRegion = null;
+      let explorerRepId = null;
+      let pwdTargetUserId = null;
+      let pendingConfirmAction = null;
+      let sessionToken = '';
+
+      async function apiCall(action, payload = {}) {
+        if (!state.webhookUrl) return null;
+        const res = await fetch(state.webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action, token: sessionToken }, payload))
+        });
+        const data = await res.json();
+        if (data && data.authError) {
+          sessionToken = '';
+          currentUser = null;
+          document.getElementById('appShell').classList.add('hidden');
+          document.getElementById('loginView').classList.remove('hidden');
+          showToast(data.error || 'Oturum süresi doldu.', 'error');
+        }
+        return data;
+      }
+
+      async function loadPublicRegionsFromServer() {
+        if (!state.webhookUrl) return;
+        try {
+          const data = await apiCall('getPublicRegions');
+          if (data && data.ok && Array.isArray(data.regions) && data.regions.length > 0) {
+            state.regions = data.regions;
+            populateRegionSelects();
+          }
+        } catch (e) {}
+      }
+
+      async function refreshServerData() {
+        if (!state.webhookUrl || !sessionToken) return;
+        try {
+          const data = await apiCall('getData');
+          if (data && data.ok) {
+            state.regions = data.regions || state.regions;
+            state.users = data.users || state.users;
+            state.records = (data.records || []).map((r) => Object.assign({}, r, {
+              photo: r.photo || (r.fileUrl ? r.fileUrl : makeDemoPhotoSvg(r.repName, r.waybillNo, r.clinic, (r.date || '') + ' ' + (r.time || ''), r.type === 'IADE'))
+            }));
+            populateRegionSelects();
+            populateAdminRepFilter();
+            if (currentUser && currentUser.role === 'admin') {
+              if (currentAdminTab === 'dashboard') renderAdminDashboard();
+              if (currentAdminTab === 'manage') renderAdminManage();
+            } else {
+              renderSalesViews();
+            }
+          }
+        } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.regions)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Cihaz depolama alanı doldu. Eski büyük fotoğrafları temizleyin.', 'error');
+        }
+      }
+
+      function slugify(text) {
+        return String(text || '')
+          .replace(/İ/g, 'I').replace(/ı/g, 'i')
+          .replace(/Ğ/g, 'G').replace(/ğ/g, 'g')
+          .replace(/Ü/g, 'U').replace(/ü/g, 'u')
+          .replace(/Ş/g, 'S').replace(/ş/g, 's')
+          .replace(/Ö/g, 'O').replace(/ö/g, 'o')
+          .replace(/Ç/g, 'C').replace(/ç/g, 'c')
+          .replace(/[^a-zA-Z0-9_-]/g, '');
+      }
+
+      function toTrUpper(str) {
+        return String(str || '').toLocaleUpperCase('tr-TR');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function nowDate() {
+        const d = new Date();
+        return d.toISOString().slice(0, 10);
+      }
+
+      function nowTime() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      let toastTimer = null;
+      function showToast(msg, type = 'success') {
+        const el = document.getElementById('toast');
+        const inner = document.getElementById('toastInner');
+        const styles = {
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          error: 'bg-rose-600 text-white border-rose-500',
+          info: 'bg-dio-700 text-white border-dio-600'
+        };
+        inner.className = 'toast-enter flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-medium shadow-xl border ' + (styles[type] || styles.info);
+        inner.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
+      function openConfirm(text, onOk) {
+        document.getElementById('confirmModalText').textContent = text;
+        pendingConfirmAction = onOk;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function openLightbox(rec) {
+        document.getElementById('lightboxTitle').textContent = rec.fileName || (rec.waybillNo + ' - ' + rec.clinic);
+        document.getElementById('lightboxMeta').textContent = `${rec.region} • ${rec.repName} • ${rec.date} ${rec.time}`;
+        document.getElementById('lightboxImg').src = rec.photo;
+        document.getElementById('lightbox').classList.remove('hidden');
+      }
+
+      function compressImageFile(file, callback) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 1000;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      async function syncRecordToDrive(rec) {
+        if (!state.webhookUrl || !sessionToken) return;
+        try {
+          const res = await apiCall('addRecord', {
+            record: {
+              type: rec.type,
+              region: rec.region,
+              clinic: rec.clinic,
+              waybillNo: rec.waybillNo,
+              receiver: rec.receiver,
+              notes: rec.notes,
+              date: rec.date,
+              time: rec.time,
+              fileName: rec.fileName,
+              photoBase64: rec.photo
+            }
+          });
+          if (res && res.ok) {
+            if (res.record) {
+              rec.id = res.record.id;
+              rec.fileUrl = res.record.fileUrl || '';
+              saveState();
+            }
+            showToast('Kayıt ve fotoğraf Drive & Google Sheet ile eşitlendi!', 'info');
+          } else {
+            showToast((res && res.error) || 'Drive kaydı tamamlanamadı.', 'error');
+          }
+        } catch (err) {
+          showToast('Drive gönderiminde bağlantı hatası (yerel kayıt korundu).', 'error');
+        }
+      }
+
+      function populateRegionSelects() {
+        const loginSel = document.getElementById('loginRegion');
+        const filterSel = document.getElementById('adminFilterRegion');
+        const newUserSel = document.getElementById('newUserRegion');
+
+        loginSel.innerHTML = '<option value="Tüm Bölgeler">Tüm Bölgeler (Merkez)</option>';
+        state.regions.forEach((r) => {
+          loginSel.innerHTML += `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`;
+        });
+
+        filterSel.innerHTML = '<option value="all">Tüm Bölgeler</option>';
+        state.regions.forEach((r) => {
+          filterSel.innerHTML += `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`;
+        });
+
+        newUserSel.innerHTML = '';
+        state.regions.forEach((r) => {
+          newUserSel.innerHTML += `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`;
+        });
+      }
+
+      function updateSyncBadge() {
+        const st = document.getElementById('webhookStatus');
+        if (!st) return;
+        if (state.webhookUrl) {
+          st.textContent = 'Durum: Aktif bağlantı URL kayıtlı.';
+          st.className = 'text-xs mt-2 font-semibold text-emerald-600';
+        } else {
+          st.textContent = 'Henüz Google Apps Script URL tanımlanmadı. Kayıtlar şimdilik bu cihazda saklanır.';
+          st.className = 'text-xs mt-2 font-medium text-slate-500';
+        }
+      }
+
+      async function handleLogin(e) {
+        e.preventDefault();
+        const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+        const region = document.getElementById('loginRegion').value;
+        const password = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('loginError');
+
+        if (state.webhookUrl) {
+          try {
+            showToast(state.lang === 'en' ? 'Verifying...' : 'Doğrulanıyor...', 'info');
+            const res = await apiCall('login', { username, region, password });
+            if (!res || !res.ok) {
+              errEl.textContent = (res && res.error) || 'Kullanıcı adı, bölge veya şifre hatalı.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            errEl.classList.add('hidden');
+            sessionToken = res.token;
+            currentUser = res.user;
+            enterApp();
+            await refreshServerData();
+            return;
+          } catch (err) {
+            errEl.textContent = 'Sunucuya bağlanılamadı. Drive Web App URL ayarını kontrol edin.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+        }
+
+        const user = state.users.find((u) => {
+          if (u.username.toLowerCase() !== username || u.password !== password) return false;
+          if (u.role === 'admin') {
+            return region === 'Tüm Bölgeler' || u.region === 'Tüm Bölgeler' || u.region === region;
+          }
+          return u.region === region;
+        });
+
+        if (!user) {
+          errEl.textContent = 'Kullanıcı adı, bölge veya şifre hatalı.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        errEl.classList.add('hidden');
+        currentUser = user;
+        enterApp();
+      }
+
+      function enterApp() {
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        document.getElementById('headerSubtitle').textContent =
+          currentUser.role === 'admin'
+            ? `Admin: ${currentUser.fullName} • ${currentUser.region}`
+            : `Satışçı: ${currentUser.fullName} • ${currentUser.region}`;
+
+        if (currentUser.role === 'admin') {
+          document.getElementById('salesPanel').classList.add('hidden');
+          document.getElementById('salesBottomNav').classList.add('hidden');
+          document.getElementById('adminPanel').classList.remove('hidden');
+          explorerRegion = null;
+          explorerRepId = null;
+          populateAdminRepFilter();
+          switchAdminTab('dashboard');
+        } else {
+          document.getElementById('adminPanel').classList.add('hidden');
+          document.getElementById('salesPanel').classList.remove('hidden');
+          document.getElementById('salesBottomNav').classList.remove('hidden');
+          document.getElementById('salesRegionBadge').textContent = currentUser.region.toUpperCase() + ' BÖLGESİ';
+          document.getElementById('salesGreeting').textContent = `Hoş geldin, ${currentUser.fullName}`;
+          switchSalesTab('home');
+        }
+      }
+
+      function switchSalesTab(tab) {
+        currentSalesTab = tab;
+        ['home', 'delivery', 'return', 'history'].forEach((t) => {
+          const panel = document.getElementById('salesTab' + t.charAt(0).toUpperCase() + t.slice(1));
+          panel.classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.sales-tab-btn').forEach((b) => {
+          if (b.dataset.salesTab === tab) {
+            b.classList.add('tab-pill-active');
+            b.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          } else {
+            b.classList.remove('tab-pill-active');
+            b.classList.add('text-slate-600', 'hover:bg-slate-100');
+          }
+        });
+        document.querySelectorAll('.sales-mobile-btn').forEach((b) => {
+          if (b.dataset.salesTab === tab) {
+            b.classList.add('text-dio-600');
+            b.classList.remove('text-slate-500');
+          } else {
+            b.classList.remove('text-dio-600');
+            b.classList.add('text-slate-500');
+          }
+        });
+        renderSalesViews();
+      }
+
+      function renderSalesViews() {
+        if (!currentUser || currentUser.role !== 'sales') return;
+        const myRecords = state.records.filter((r) => r.repId === currentUser.id);
+        const deliveries = myRecords.filter((r) => r.type === 'TESLIM');
+        const returns = myRecords.filter((r) => r.type === 'IADE');
+
+        document.getElementById('salesDeliveryCount').textContent = deliveries.length;
+        document.getElementById('salesReturnCount').textContent = returns.length;
+
+        // Autocomplete list for return waybill numbers
+        const datalist = document.getElementById('deliveredWaybillsList');
+        const uniqueWaybills = [...new Set(deliveries.map((r) => r.waybillNo))];
+        datalist.innerHTML = uniqueWaybills.map((w) => `<option value="${escapeHtml(w)}"></option>`).join('');
+
+        // Recent list on Home
+        const recentEl = document.getElementById('salesRecentList');
+        const recent = myRecords.slice(0, 3);
+        if (recent.length === 0) {
+          recentEl.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">Henüz kayıtlı teslimat veya iade bulunmuyor.</div>';
+        } else {
+          recentEl.innerHTML = recent.map((r) => renderRecordRowCompact(r)).join('');
+          attachRecordClickListeners(recentEl);
+        }
+
+        // Full history list
+        const query = document.getElementById('salesHistSearch').value.trim().toLowerCase();
+        const filtered = myRecords.filter((r) => {
+          if (histFilter !== 'all' && r.type !== histFilter) return false;
+          if (query) {
+            return (r.clinic + ' ' + r.waybillNo + ' ' + r.notes).toLowerCase().includes(query);
+          }
+          return true;
+        });
+
+        const histEl = document.getElementById('salesHistoryList');
+        // Update view mode button active styles
+        document.querySelectorAll('.hist-view-btn').forEach((btn) => {
+          const active = btn.dataset.histView === histViewMode;
+          btn.classList.toggle('bg-white', active);
+          btn.classList.toggle('text-dio-700', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+        });
+
+        if (filtered.length === 0) {
+          histEl.className = 'block';
+          const noResTxt = state.lang === 'en' ? 'No matching records found.' : 'Eşleşen kayıt bulunamadı.';
+          histEl.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-400">${noResTxt}</div>`;
+        } else if (histViewMode === 'list') {
+          histEl.className = 'glass-card rounded-2xl divide-y divide-slate-100 overflow-hidden';
+          histEl.innerHTML = filtered.map((r) => renderRecordListItem(r)).join('');
+          attachRecordClickListeners(histEl);
+        } else if (histViewMode === 'small') {
+          histEl.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3';
+          histEl.innerHTML = filtered.map((r) => renderRecordSmallTile(r)).join('');
+          attachRecordClickListeners(histEl);
+        } else if (histViewMode === 'large') {
+          histEl.className = 'grid grid-cols-1 lg:grid-cols-2 gap-5';
+          histEl.innerHTML = filtered.map((r) => renderRecordLargeCard(r)).join('');
+          attachRecordClickListeners(histEl);
+        } else {
+          histEl.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+          histEl.innerHTML = filtered.map((r) => renderRecordCard(r, false)).join('');
+          attachRecordClickListeners(histEl);
+        }
+      }
+
+      function renderRecordListItem(rec) {
+        const isRet = rec.type === 'IADE';
+        const badgeCls = isRet ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        const badgeTxt = isRet ? (state.lang === 'en' ? 'RETURN' : 'İADE') : (state.lang === 'en' ? 'DELIVERY' : 'TESLİM');
+        return `
+          <div class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition">
+            <button type="button" data-zoom-id="${rec.id}" class="w-11 h-11 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+              <img src="${rec.photo}" alt="${escapeHtml(rec.waybillNo)}" class="w-full h-full object-cover" />
+            </button>
+            <div class="min-w-0 flex-1 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-3 items-center">
+              <div class="sm:col-span-5 min-w-0">
+                <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(rec.clinic)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(rec.notes || rec.receiver || rec.region)}</div>
+              </div>
+              <div class="sm:col-span-3 flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${badgeCls}">${badgeTxt}</span>
+                <span class="text-xs font-bold text-dio-700 truncate">${escapeHtml(rec.waybillNo)}</span>
+              </div>
+              <div class="sm:col-span-4 text-left sm:text-right text-[11px] text-slate-500 truncate">
+                ${rec.date} • ${rec.time}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function renderRecordSmallTile(rec) {
+        const isRet = rec.type === 'IADE';
+        const badgeCls = isRet ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white';
+        const badgeTxt = isRet ? (state.lang === 'en' ? 'RET' : 'İADE') : (state.lang === 'en' ? 'DEL' : 'TES');
+        return `
+          <button type="button" data-zoom-id="${rec.id}" class="folder-card text-left glass-card rounded-xl overflow-hidden flex flex-col">
+            <div class="relative h-24 bg-slate-100 w-full">
+              <img src="${rec.photo}" alt="${escapeHtml(rec.waybillNo)}" class="w-full h-full object-cover" />
+              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold ${badgeCls}">${badgeTxt}</span>
+            </div>
+            <div class="p-2.5 w-full min-w-0">
+              <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(rec.clinic)}</div>
+              <div class="text-[10px] font-semibold text-dio-700 truncate mt-0.5">${escapeHtml(rec.waybillNo)}</div>
+              <div class="text-[9px] text-slate-400 truncate mt-0.5">${rec.date}</div>
+            </div>
+          </button>`;
+      }
+
+      function renderRecordLargeCard(rec) {
+        const isRet = rec.type === 'IADE';
+        const badgeCls = isRet ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        const badgeTxt = isRet ? (state.lang === 'en' ? 'PRODUCT RETURN' : 'ÜRÜN İADE') : (state.lang === 'en' ? 'PRODUCT DELIVERY' : 'ÜRÜN TESLİMİ');
+        return `
+          <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="relative h-72 bg-slate-100 cursor-pointer" data-zoom-id="${rec.id}">
+              <img src="${rec.photo}" alt="${escapeHtml(rec.waybillNo)}" class="w-full h-full object-cover" />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-lg border text-xs font-extrabold ${badgeCls}">${badgeTxt}</span>
+              <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold">${state.lang === 'en' ? 'Zoom' : 'Büyüt'}</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(rec.clinic)}</h4>
+                <span class="text-xs font-bold text-dio-700 bg-dio-50 px-2.5 py-1 rounded-lg shrink-0">${escapeHtml(rec.waybillNo)}</span>
+              </div>
+              <div class="text-xs text-slate-500">${escapeHtml(rec.region)} • ${escapeHtml(rec.repName)} • ${rec.date} ${rec.time}</div>
+              ${rec.receiver ? `<div class="text-xs text-slate-700"><span class="font-semibold">${state.lang === 'en' ? 'Received By' : 'Teslim Alan'}:</span> ${escapeHtml(rec.receiver)}</div>` : ''}
+              ${rec.notes ? `<p class="text-sm text-slate-600 mt-1">${escapeHtml(rec.notes)}</p>` : ''}
+              <div class="mt-auto pt-3 border-t border-slate-100 text-[11px] text-slate-400 truncate">${escapeHtml(rec.fileName)}</div>
+            </div>
+          </div>`;
+      }
+
+      function renderRecordRowCompact(rec) {
+        const isRet = rec.type === 'IADE';
+        const badgeCls = isRet ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700';
+        const badgeTxt = isRet ? 'İADE' : 'TESLİM';
+        return `
+          <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 transition">
+            <button type="button" data-zoom-id="${rec.id}" class="w-12 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+              <img src="${rec.photo}" alt="Fotoğraf" class="w-full h-full object-cover" />
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${badgeCls}">${badgeTxt}</span>
+                <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(rec.clinic)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(rec.waybillNo)} • ${rec.date} ${rec.time}</div>
+            </div>
+          </div>`;
+      }
+
+      function renderRecordCard(rec, showDelete) {
+        const isRet = rec.type === 'IADE';
+        const badgeCls = isRet ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        const badgeTxt = isRet ? 'ÜRÜN İADE' : 'ÜRÜN TESLİMİ';
+        return `
+          <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="relative h-44 bg-slate-100 cursor-pointer" data-zoom-id="${rec.id}">
+              <img src="${rec.photo}" alt="${escapeHtml(rec.waybillNo)}" class="w-full h-full object-cover" />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg border text-[10px] font-extrabold ${badgeCls}">${badgeTxt}</span>
+              <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-900/70 text-white text-[10px] font-semibold">Büyüt</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col gap-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(rec.clinic)}</h4>
+                <span class="text-[11px] font-bold text-dio-700 bg-dio-50 px-2 py-0.5 rounded-md shrink-0">${escapeHtml(rec.waybillNo)}</span>
+              </div>
+              <div class="text-xs text-slate-500">${escapeHtml(rec.region)} • ${escapeHtml(rec.repName)}</div>
+              ${rec.receiver ? `<div class="text-xs text-slate-700"><span class="font-semibold">Teslim Alan:</span> ${escapeHtml(rec.receiver)}</div>` : ''}
+              ${isRet ? `<div class="text-[11px] text-amber-700 font-medium">İstinaden irsaliye: ${escapeHtml(rec.waybillNo)}</div>` : ''}
+              ${rec.notes ? `<p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHtml(rec.notes)}</p>` : ''}
+              <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div class="text-[10px] text-slate-400 truncate" title="${escapeHtml(rec.fileName)}">${rec.date} ${rec.time} • ${escapeHtml(rec.fileName)}</div>
+                ${showDelete ? `<button type="button" data-del-rec="${rec.id}" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">Sil</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function attachRecordClickListeners(container) {
+        container.querySelectorAll('[data-zoom-id]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const rec = state.records.find((r) => r.id === el.dataset.zoomId);
+            if (rec) openLightbox(rec);
+          });
+        });
+        container.querySelectorAll('[data-del-rec]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const id = el.dataset.delRec;
+            openConfirm('Bu irsaliye kaydını silmek istediğinize emin misiniz?', () => {
+              if (state.webhookUrl && sessionToken) apiCall('deleteRecord', { recordId: id }).catch(() => {});
+              state.records = state.records.filter((r) => r.id !== id);
+              saveState();
+              renderAdminDashboard();
+              showToast('Kayıt silindi.', 'info');
+            });
+          });
+        });
+      }
+
+      function switchAdminTab(tab) {
+        currentAdminTab = tab;
+        ['dashboard', 'manage', 'deploy'].forEach((t) => {
+          document.getElementById('adminTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.admin-tab-btn').forEach((b) => {
+          if (b.dataset.adminTab === tab) {
+            b.classList.add('tab-pill-active');
+            b.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          } else {
+            b.classList.remove('tab-pill-active');
+            b.classList.add('text-slate-600', 'hover:bg-slate-100');
+          }
+        });
+        if (tab === 'dashboard') renderAdminDashboard();
+        if (tab === 'manage') renderAdminManage();
+        if (tab === 'deploy') updateSyncBadge();
+      }
+
+      function populateAdminRepFilter() {
+        const regFilter = document.getElementById('adminFilterRegion').value;
+        const repSel = document.getElementById('adminFilterRep');
+        const prev = repSel.value;
+        const reps = state.users.filter((u) => u.role === 'sales' && (regFilter === 'all' || u.region === regFilter));
+        repSel.innerHTML = '<option value="all">Tüm Satışçılar</option>' +
+          reps.map((u) => `<option value="${u.id}">${escapeHtml(u.fullName)}</option>`).join('');
+        if (reps.some((r) => r.id === prev)) repSel.value = prev;
+      }
+
+      function renderAdminDashboard() {
+        const search = document.getElementById('adminSearch').value.trim().toLowerCase();
+        const fRegion = document.getElementById('adminFilterRegion').value;
+        const fRep = document.getElementById('adminFilterRep').value;
+        const fDate = document.getElementById('adminFilterDate').value;
+        const fType = document.getElementById('adminFilterType').value;
+
+        const hasActiveFilter = Boolean(search || fRegion !== 'all' || fRep !== 'all' || fDate || fType !== 'all');
+
+        const filteredRecords = state.records.filter((r) => {
+          if (fRegion !== 'all' && r.region !== fRegion) return false;
+          if (fRep !== 'all' && r.repId !== fRep) return false;
+          if (fDate && r.date !== fDate) return false;
+          if (fType !== 'all' && r.type !== fType) return false;
+          if (search) {
+            const hay = (r.region + ' ' + r.repName + ' ' + r.clinic + ' ' + r.waybillNo + ' ' + r.notes).toLowerCase();
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        });
+
+        // KPIs reflect global or filtered totals
+        document.getElementById('kpiTotal').textContent = filteredRecords.length;
+        document.getElementById('kpiDelivered').textContent = filteredRecords.filter((r) => r.type === 'TESLIM').length;
+        document.getElementById('kpiReturned').textContent = filteredRecords.filter((r) => r.type === 'IADE').length;
+        const salesCount = state.users.filter((u) => u.role === 'sales').length;
+        document.getElementById('kpiRegionsReps').textContent = `${state.regions.length} / ${salesCount}`;
+
+        const bc = document.getElementById('explorerBreadcrumb');
+        const hint = document.getElementById('explorerHint');
+        const content = document.getElementById('explorerContent');
+
+        // If filtering/searching, show live matched files directly
+        if (hasActiveFilter) {
+          bc.innerHTML = `<button type="button" id="bcResetBtn" class="text-dio-600 hover:underline">Ana Dizin</button><span class="text-slate-400">/</span><span class="text-slate-800">Filtre Sonuçları (${filteredRecords.length})</span>`;
+          document.getElementById('bcResetBtn').addEventListener('click', clearAdminFilters);
+          hint.textContent = 'Canlı arama ve tarih filtresi aktif';
+
+          if (filteredRecords.length === 0) {
+            content.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">Bu filtrelere uygun irsaliye kaydı bulunamadı.</div>';
+          } else {
+            content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${filteredRecords.map((r) => renderRecordCard(r, true)).join('')}</div>`;
+            attachRecordClickListeners(content);
+          }
+          return;
+        }
+
+        // Level 3: Inside Sales Rep folder
+        if (explorerRegion && explorerRepId) {
+          const rep = state.users.find((u) => u.id === explorerRepId);
+          const repName = rep ? rep.fullName : 'Satışçı';
+          bc.innerHTML = `
+            <button type="button" id="bcRoot" class="text-dio-600 hover:underline">Bölgeler</button>
+            <span class="text-slate-400">/</span>
+            <button type="button" id="bcRegion" class="text-dio-600 hover:underline">${escapeHtml(explorerRegion)}</button>
+            <span class="text-slate-400">/</span>
+            <span class="text-slate-900">${escapeHtml(repName)}</span>`;
+          document.getElementById('bcRoot').addEventListener('click', () => { explorerRegion = null; explorerRepId = null; renderAdminDashboard(); });
+          document.getElementById('bcRegion').addEventListener('click', () => { explorerRepId = null; renderAdminDashboard(); });
+
+          const list = state.records.filter((r) => r.region === explorerRegion && r.repId === explorerRepId);
+          hint.textContent = `${list.length} dosya`;
+          if (list.length === 0) {
+            content.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">Bu satışçı klasöründe henüz teslimat veya iade fotoğrafı yok.</div>';
+          } else {
+            content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${list.map((r) => renderRecordCard(r, true)).join('')}</div>`;
+            attachRecordClickListeners(content);
+          }
+          return;
+        }
+
+        // Level 2: Inside Region folder -> show Sales Rep folders
+        if (explorerRegion) {
+          bc.innerHTML = `
+            <button type="button" id="bcRoot" class="text-dio-600 hover:underline">Bölgeler</button>
+            <span class="text-slate-400">/</span>
+            <span class="text-slate-900">${escapeHtml(explorerRegion)}</span>`;
+          document.getElementById('bcRoot').addEventListener('click', () => { explorerRegion = null; renderAdminDashboard(); });
+
+          const reps = state.users.filter((u) => u.role === 'sales' && u.region === explorerRegion);
+          hint.textContent = `${reps.length} satışçı klasörü`;
+          if (reps.length === 0) {
+            content.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">Bu bölgede henüz tanımlı satışçı yok. "Bölge & Kullanıcılar" sekmesinden ekleyebilirsiniz.</div>';
+          } else {
+            content.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">` +
+              reps.map((u) => {
+                const recs = state.records.filter((r) => r.region === explorerRegion && r.repId === u.id);
+                const del = recs.filter((r) => r.type === 'TESLIM').length;
+                const ret = recs.filter((r) => r.type === 'IADE').length;
+                return `
+                  <button type="button" data-open-rep="${u.id}" class="folder-card text-left p-4 rounded-2xl border border-slate-200 bg-white flex items-start gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-dio-50 text-dio-600 flex items-center justify-center shrink-0">
+                      <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(u.fullName)}</div>
+                      <div class="text-[11px] text-slate-400">@${escapeHtml(u.username)}</div>
+                      <div class="flex items-center gap-2 mt-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${del} Teslim</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700">${ret} İade</span>
+                      </div>
+                    </div>
+                  </button>`;
+              }).join('') + `</div>`;
+            content.querySelectorAll('[data-open-rep]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                explorerRepId = btn.dataset.openRep;
+                renderAdminDashboard();
+              });
+            });
+          }
+          return;
+        }
+
+        // Level 1: Root -> Region folders (Windows Explorer feel)
+        bc.innerHTML = `<span class="text-slate-900 flex items-center gap-1.5">📁 DIO İrsaliye Takip / Bölgeler</span>`;
+        hint.textContent = `${state.regions.length} bölge klasörü • İçini açmak için tıklayın`;
+        content.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">` +
+          state.regions.map((reg) => {
+            const repCount = state.users.filter((u) => u.role === 'sales' && u.region === reg).length;
+            const recs = state.records.filter((r) => r.region === reg);
+            const del = recs.filter((r) => r.type === 'TESLIM').length;
+            const ret = recs.filter((r) => r.type === 'IADE').length;
+            return `
+              <button type="button" data-open-region="${escapeHtml(reg)}" class="folder-card text-left p-4 rounded-2xl border border-slate-200 bg-white flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-500 flex items-center justify-center shrink-0">
+                  <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(reg)}</div>
+                  <div class="text-[11px] text-slate-500">${repCount} satışçı klasörü • ${recs.length} belge</div>
+                  <div class="flex items-center gap-2 mt-2">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${del} Teslim</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700">${ret} İade</span>
+                  </div>
+                </div>
+              </button>`;
+          }).join('') + `</div>`;
+
+        content.querySelectorAll('[data-open-region]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            explorerRegion = btn.dataset.openRegion;
+            renderAdminDashboard();
+          });
+        });
+      }
+
+      function clearAdminFilters() {
+        document.getElementById('adminSearch').value = '';
+        document.getElementById('adminFilterRegion').value = 'all';
+        populateAdminRepFilter();
+        document.getElementById('adminFilterRep').value = 'all';
+        document.getElementById('adminFilterDate').value = '';
+        document.getElementById('adminFilterType').value = 'all';
+        renderAdminDashboard();
+      }
+
+      function renderAdminManage() {
+        const regList = document.getElementById('regionsList');
+        regList.innerHTML = state.regions.map((reg) => {
+          const count = state.users.filter((u) => u.region === reg).length;
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-xs font-bold text-slate-800 truncate">📁 ${escapeHtml(reg)} <span class="font-normal text-slate-400">(${count} kişi)</span></div>
+              <button type="button" data-del-region="${escapeHtml(reg)}" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">Sil</button>
+            </div>`;
+        }).join('');
+
+        regList.querySelectorAll('[data-del-region]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const reg = btn.dataset.delRegion;
+            if (state.regions.length <= 1) {
+              showToast('En az 1 bölge kalmalıdır.', 'error');
+              return;
+            }
+            openConfirm(`"${reg}" bölgesini silmek istiyor musunuz?`, () => {
+              if (state.webhookUrl && sessionToken) apiCall('deleteRegion', { name: reg }).catch(() => {});
+              state.regions = state.regions.filter((r) => r !== reg);
+              saveState();
+              populateRegionSelects();
+              renderAdminManage();
+              showToast('Bölge silindi.', 'info');
+            });
+          });
+        });
+
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = state.users.map((u) => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-semibold text-slate-900">${escapeHtml(u.fullName)}</td>
+            <td class="px-5 py-3 text-slate-600 font-mono text-xs">${escapeHtml(u.username)}</td>
+            <td class="px-5 py-3">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${u.role === 'admin' ? 'bg-dio-50 text-dio-700' : 'bg-slate-100 text-slate-700'}">
+                ${u.role === 'admin' ? 'Admin' : 'Satışçı'}
+              </span>
+            </td>
+            <td class="px-5 py-3 text-slate-600">${escapeHtml(u.region)}</td>
+            <td class="px-5 py-3 text-right space-x-2 whitespace-nowrap">
+              <button type="button" data-pwd-user="${u.id}" class="text-xs font-bold text-dio-600 hover:underline">Şifre</button>
+              ${u.id !== currentUser.id ? `<button type="button" data-del-user="${u.id}" class="text-xs font-bold text-rose-600 hover:underline">Sil</button>` : ''}
+            </td>
+          </tr>`).join('');
+
+        tbody.querySelectorAll('[data-pwd-user]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const u = state.users.find((x) => x.id === btn.dataset.pwdUser);
+            if (!u) return;
+            pwdTargetUserId = u.id;
+            document.getElementById('pwdModalTitle').textContent = 'Şifre Değiştir';
+            document.getElementById('pwdModalSub').textContent = `${u.fullName} (@${u.username}) kullanıcısının yeni şifresini girin.`;
+            document.getElementById('pwdNewInput').value = '';
+            document.getElementById('pwdModal').classList.remove('hidden');
+          });
+        });
+
+        tbody.querySelectorAll('[data-del-user]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const u = state.users.find((x) => x.id === btn.dataset.delUser);
+            if (!u) return;
+            openConfirm(`"${u.fullName}" kullanıcısını silmek istediğinize emin misiniz?`, () => {
+              if (state.webhookUrl && sessionToken) apiCall('deleteUser', { userId: u.id }).catch(() => {});
+              state.users = state.users.filter((x) => x.id !== u.id);
+              saveState();
+              populateAdminRepFilter();
+              renderAdminManage();
+              showToast('Kullanıcı silindi.', 'info');
+            });
+          });
+        });
+      }
+
+      function exportCsv() {
+        const header = ['Tarih', 'Saat', 'Tip', 'Bölge', 'Satışçı', 'Klinik', 'İrsaliye No', 'Teslim Alan', 'Açıklama', 'Dosya Adı'];
+        const rows = state.records.map((r) => [
+          r.date, r.time, r.type, r.region, r.repName, r.clinic, r.waybillNo, r.receiver, r.notes, r.fileName
+        ].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+        const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `DIO_Irsaliye_Rapor_${nowDate()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Excel uyumlu CSV raporu indirildi.');
+      }
+
+      // ===== EVENT BINDINGS =====
+      document.getElementById('appsScriptCode').textContent = APPS_SCRIPT_TEMPLATE;
+      populateRegionSelects();
+      updateSyncBadge();
+      loadPublicRegionsFromServer();
+
+      document.getElementById('loginForm').addEventListener('submit', handleLogin);
+
+      document.getElementById('toggleLoginPwd').addEventListener('click', (e) => {
+        const inp = document.getElementById('loginPassword');
+        if (inp.type === 'password') { inp.type = 'text'; e.target.textContent = 'Gizle'; }
+        else { inp.type = 'password'; e.target.textContent = 'Göster'; }
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        if (state.webhookUrl && sessionToken) apiCall('logout').catch(() => {});
+        sessionToken = '';
+        currentUser = null;
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('loginPassword').value = '';
+      });
+
+      // Sales navigation
+      document.querySelectorAll('[data-sales-tab]').forEach((b) => {
+        b.addEventListener('click', () => switchSalesTab(b.dataset.salesTab));
+      });
+      document.querySelectorAll('[data-jump-sales]').forEach((b) => {
+        b.addEventListener('click', () => switchSalesTab(b.dataset.jumpSales));
+      });
+
+      // Delivery Photo Pickers
+      function bindPhotoInput(id, isReturn) {
+        document.getElementById(id).addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          compressImageFile(file, (dataUrl) => {
+            if (isReturn) {
+              retPhotoData = dataUrl;
+              document.getElementById('retPhotoPreview').src = dataUrl;
+              document.getElementById('retPhotoPreviewWrap').classList.remove('hidden');
+            } else {
+              delPhotoData = dataUrl;
+              document.getElementById('delPhotoPreview').src = dataUrl;
+              document.getElementById('delPhotoPreviewWrap').classList.remove('hidden');
+            }
+          });
+        });
+      }
+      bindPhotoInput('delCameraInput', false);
+      bindPhotoInput('delGalleryInput', false);
+      bindPhotoInput('retCameraInput', true);
+      bindPhotoInput('retGalleryInput', true);
+
+      // ===== LIVE IN-APP CAMERA (WebRTC getUserMedia) =====
+      let cameraStream = null;
+      let cameraIsReturn = false;
+      let cameraFacing = 'environment';
+
+      function stopCameraStream() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((t) => t.stop());
+          cameraStream = null;
+        }
+        const vid = document.getElementById('cameraVideo');
+        if (vid) vid.srcObject = null;
+      }
+
+      async function startCameraStream() {
+        stopCameraStream();
+        const vid = document.getElementById('cameraVideo');
+        const errBox = document.getElementById('cameraErrorBox');
+        const errText = document.getElementById('cameraErrorText');
+        const capBtn = document.getElementById('cameraCaptureBtn');
+
+        vid.classList.remove('hidden');
+        errBox.classList.add('hidden');
+        capBtn.disabled = false;
+        capBtn.classList.remove('opacity-40');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          vid.classList.add('hidden');
+          errBox.classList.remove('hidden');
+          errText.textContent = 'Bu tarayıcı/görünüm canlı kamera API desteği vermiyor.';
+          capBtn.disabled = true;
+          capBtn.classList.add('opacity-40');
+          return;
+        }
+
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: cameraFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          vid.srcObject = cameraStream;
+        } catch (err) {
+          vid.classList.add('hidden');
+          errBox.classList.remove('hidden');
+          errText.textContent = err && err.name === 'NotAllowedError'
+            ? 'Kamera izni reddedildi.'
+            : 'Cihaz kamerası açılamadı.';
+          capBtn.disabled = true;
+          capBtn.classList.add('opacity-40');
+        }
+      }
+
+      function openLiveCamera(isReturn) {
+        cameraIsReturn = isReturn;
+        cameraFacing = 'environment';
+        document.getElementById('cameraModalTitle').textContent = isReturn ? 'İade Fotoğrafı Çek' : 'İrsaliye Fotoğrafı Çek';
+        document.getElementById('cameraModal').classList.remove('hidden');
+        startCameraStream();
+      }
+
+      function closeLiveCamera() {
+        stopCameraStream();
+        document.getElementById('cameraModal').classList.add('hidden');
+      }
+
+      document.getElementById('delCameraBtn').addEventListener('click', () => openLiveCamera(false));
+      document.getElementById('retCameraBtn').addEventListener('click', () => openLiveCamera(true));
+      document.getElementById('cameraCloseBtn').addEventListener('click', closeLiveCamera);
+      document.getElementById('cameraSwitchBtn').addEventListener('click', () => {
+        cameraFacing = cameraFacing === 'environment' ? 'user' : 'environment';
+        startCameraStream();
+      });
+      document.getElementById('cameraFallbackFileBtn').addEventListener('click', () => {
+        closeLiveCamera();
+        document.getElementById(cameraIsReturn ? 'retCameraInput' : 'delCameraInput').click();
+      });
+      document.getElementById('cameraCaptureBtn').addEventListener('click', () => {
+        const vid = document.getElementById('cameraVideo');
+        if (!cameraStream || !vid.videoWidth) return;
+        const maxDim = 1000;
+        let w = vid.videoWidth;
+        let h = vid.videoHeight;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(vid, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        if (cameraIsReturn) {
+          retPhotoData = dataUrl;
+          document.getElementById('retPhotoPreview').src = dataUrl;
+          document.getElementById('retPhotoPreviewWrap').classList.remove('hidden');
+        } else {
+          delPhotoData = dataUrl;
+          document.getElementById('delPhotoPreview').src = dataUrl;
+          document.getElementById('delPhotoPreviewWrap').classList.remove('hidden');
+        }
+        closeLiveCamera();
+        showToast('Fotoğraf çekildi!');
+      });
+
+      document.getElementById('delClearPhoto').addEventListener('click', () => {
+        delPhotoData = '';
+        document.getElementById('delPhotoPreviewWrap').classList.add('hidden');
+        document.getElementById('delCameraInput').value = '';
+        document.getElementById('delGalleryInput').value = '';
+      });
+      document.getElementById('retClearPhoto').addEventListener('click', () => {
+        retPhotoData = '';
+        document.getElementById('retPhotoPreviewWrap').classList.add('hidden');
+        document.getElementById('retCameraInput').value = '';
+        document.getElementById('retGalleryInput').value = '';
+      });
+
+      // Delivery Submit
+      document.getElementById('deliveryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!delPhotoData) {
+          showToast('Lütfen kamera ile çekin veya galeriden irsaliye fotoğrafı seçin.', 'error');
+          return;
+        }
+        const clinic = toTrUpper(document.getElementById('delClinic').value.trim());
+        const waybillNo = toTrUpper(document.getElementById('delWaybill').value.trim());
+        const receiver = toTrUpper(document.getElementById('delReceiver').value.trim());
+        const notes = toTrUpper(document.getElementById('delNotes').value.trim());
+        const date = nowDate();
+        const fileName = `${slugify(waybillNo)}_${slugify(clinic)}_TESLIM_${date}.jpg`;
+
+        const rec = {
+          id: 'r_' + Date.now(),
+          type: 'TESLIM',
+          region: currentUser.region,
+          repId: currentUser.id,
+          repName: currentUser.fullName,
+          clinic,
+          waybillNo,
+          receiver,
+          notes,
+          date,
+          time: nowTime(),
+          fileName,
+          photo: delPhotoData
+        };
+        state.records.unshift(rec);
+        saveState();
+        syncRecordToDrive(rec);
+
+        e.target.reset();
+        delPhotoData = '';
+        document.getElementById('delPhotoPreviewWrap').classList.add('hidden');
+        showToast('Ürün teslimi başarıyla kaydedildi!');
+        switchSalesTab('history');
+      });
+
+      // Return Submit
+      document.getElementById('returnForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!retPhotoData) {
+          showToast('Lütfen iade ürün / belge fotoğrafı ekleyin.', 'error');
+          return;
+        }
+        const clinic = toTrUpper(document.getElementById('retClinic').value.trim());
+        const waybillNo = toTrUpper(document.getElementById('retWaybill').value.trim());
+        const notes = toTrUpper(document.getElementById('retNotes').value.trim());
+        const date = nowDate();
+        const fileName = `${slugify(waybillNo)}_${slugify(clinic)}_IADE_${date}.jpg`;
+
+        const rec = {
+          id: 'r_' + Date.now(),
+          type: 'IADE',
+          region: currentUser.region,
+          repId: currentUser.id,
+          repName: currentUser.fullName,
+          clinic,
+          waybillNo,
+          receiver: '',
+          notes,
+          date,
+          time: nowTime(),
+          fileName,
+          photo: retPhotoData
+        };
+        state.records.unshift(rec);
+        saveState();
+        syncRecordToDrive(rec);
+
+        e.target.reset();
+        retPhotoData = '';
+        document.getElementById('retPhotoPreviewWrap').classList.add('hidden');
+        showToast('Ürün iadesi kaydı oluşturuldu!');
+        switchSalesTab('history');
+      });
+
+      // Sales History Filters & View Mode Switcher
+      document.getElementById('salesHistSearch').addEventListener('input', renderSalesViews);
+      document.querySelectorAll('.hist-view-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          histViewMode = b.dataset.histView;
+          state.histViewMode = histViewMode;
+          saveState();
+          renderSalesViews();
+        });
+      });
+      document.querySelectorAll('.hist-filter-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          histFilter = b.dataset.histFilter;
+          document.querySelectorAll('.hist-filter-btn').forEach((x) => {
+            if (x.dataset.histFilter === histFilter) {
+              x.classList.add('tab-pill-active');
+              x.classList.remove('bg-slate-100', 'text-slate-600');
+            } else {
+              x.classList.remove('tab-pill-active');
+              x.classList.add('bg-slate-100', 'text-slate-600');
+            }
+          });
+          renderSalesViews();
+        });
+      });
+
+      // Admin Navigation & Filters
+      document.querySelectorAll('[data-admin-tab]').forEach((b) => {
+        b.addEventListener('click', () => switchAdminTab(b.dataset.adminTab));
+      });
+      document.getElementById('adminSearch').addEventListener('input', renderAdminDashboard);
+      document.getElementById('adminFilterRegion').addEventListener('change', () => {
+        populateAdminRepFilter();
+        renderAdminDashboard();
+      });
+      document.getElementById('adminFilterRep').addEventListener('change', renderAdminDashboard);
+      document.getElementById('adminFilterDate').addEventListener('change', renderAdminDashboard);
+      document.getElementById('adminFilterType').addEventListener('change', renderAdminDashboard);
+      document.getElementById('adminClearFilters').addEventListener('click', clearAdminFilters);
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+      // Admin: Add Region
+      document.getElementById('addRegionForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newRegionName').value.trim();
+        if (!name) return;
+        if (state.regions.some((r) => r.toLowerCase() === name.toLowerCase())) {
+          showToast('Bu bölge zaten mevcut.', 'error');
+          return;
+        }
+        if (state.webhookUrl && sessionToken) {
+          apiCall('addRegion', { name }).then((res) => {
+            if (res && res.ok) {
+              state.regions = res.regions;
+              saveState();
+              populateRegionSelects();
+              renderAdminManage();
+              e.target.reset();
+              showToast(`"${name}" bölgesi Drive ve Google Sheet'e eklendi.`);
+            } else {
+              showToast((res && res.error) || 'Bölge eklenemedi.', 'error');
+            }
+          });
+          return;
+        }
+        state.regions.push(name);
+        saveState();
+        populateRegionSelects();
+        renderAdminManage();
+        e.target.reset();
+        showToast(`"${name}" bölgesi eklendi.`);
+      });
+
+      // Admin: New user role change
+      document.getElementById('newUserRole').addEventListener('change', (e) => {
+        document.getElementById('newUserRegionWrap').classList.toggle('opacity-50', e.target.value === 'admin');
+      });
+
+      // Admin: Add User / Admin
+      document.getElementById('addUserForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fullName = document.getElementById('newUserFullName').value.trim();
+        const username = document.getElementById('newUserName').value.trim().toLowerCase();
+        const role = document.getElementById('newUserRole').value;
+        const region = role === 'admin' ? 'Tüm Bölgeler' : document.getElementById('newUserRegion').value;
+        const password = document.getElementById('newUserPassword').value;
+
+        if (state.users.some((u) => u.username.toLowerCase() === username)) {
+          showToast('Bu kullanıcı adı zaten kullanılıyor.', 'error');
+          return;
+        }
+
+        if (state.webhookUrl && sessionToken) {
+          apiCall('addUser', { user: { username, fullName, role, region, password } }).then((res) => {
+            if (res && res.ok) {
+              state.users = res.users;
+              saveState();
+              populateAdminRepFilter();
+              renderAdminManage();
+              e.target.reset();
+              document.getElementById('newUserRegionWrap').classList.remove('opacity-50');
+              showToast(`${fullName} şifresi gizli (SHA-256) olarak kaydedildi!`);
+            } else {
+              showToast((res && res.error) || 'Kullanıcı eklenemedi.', 'error');
+            }
+          });
+          return;
+        }
+        state.users.push({
+          id: 'u_' + Date.now(),
+          username,
+          fullName,
+          role,
+          region,
+          password
+        });
+        saveState();
+        populateAdminRepFilter();
+        renderAdminManage();
+        e.target.reset();
+        document.getElementById('newUserRegionWrap').classList.remove('opacity-50');
+        showToast(`${fullName} (${role === 'admin' ? 'Admin' : region}) oluşturuldu!`);
+      });
+
+      // Webhook Save & Copy Script
+      document.getElementById('driveWebhookInput').value = state.webhookUrl || '';
+      document.getElementById('saveWebhookBtn').addEventListener('click', () => {
+        state.webhookUrl = document.getElementById('driveWebhookInput').value.trim();
+        saveState();
+        updateSyncBadge();
+        if (state.webhookUrl) loadPublicRegionsFromServer();
+        showToast(state.webhookUrl ? 'Google Drive & Sheet bağlantısı kaydedildi!' : 'Bağlantı temizlendi.', 'info');
+      });
+
+      document.getElementById('copyScriptBtn').addEventListener('click', () => {
+        const text = APPS_SCRIPT_TEMPLATE;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Apps Script kodu kopyalandı!'));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Apps Script kodu kopyalandı!');
+        }
+      });
+
+      // Password Modal (self or admin reset)
+      document.getElementById('openPwdModalBtn').addEventListener('click', () => {
+        pwdTargetUserId = currentUser.id;
+        document.getElementById('pwdModalTitle').textContent = 'Şifremi Değiştir';
+        document.getElementById('pwdModalSub').textContent = `${currentUser.fullName} hesabınız için yeni şifre belirleyin.`;
+        document.getElementById('pwdNewInput').value = '';
+        document.getElementById('pwdModal').classList.remove('hidden');
+      });
+      document.getElementById('pwdModalCancel').addEventListener('click', () => {
+        document.getElementById('pwdModal').classList.add('hidden');
+      });
+      document.getElementById('pwdModalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newPwd = document.getElementById('pwdNewInput').value;
+        if (newPwd.length < 4) return;
+        if (state.webhookUrl && sessionToken) {
+          apiCall('changePassword', { targetUserId: pwdTargetUserId, newPassword: newPwd }).then((res) => {
+            if (res && res.ok) {
+              document.getElementById('pwdModal').classList.add('hidden');
+              showToast('Şifre sunucuda güvenli şekilde güncellendi!');
+            } else {
+              showToast((res && res.error) || 'Şifre güncellenemedi.', 'error');
+            }
+          });
+          return;
+        }
+        const target = state.users.find((u) => u.id === pwdTargetUserId);
+        if (target) {
+          target.password = newPwd;
+          saveState();
+          document.getElementById('pwdModal').classList.add('hidden');
+          showToast('Şifre başarıyla güncellendi!');
+        }
+      });
+
+      // Confirm Modal
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        pendingConfirmAction = null;
+        document.getElementById('confirmModal').classList.add('hidden');
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.add('hidden');
+        if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+        pendingConfirmAction = null;
+      });
+
+      // ===== MULTI-LANGUAGE (TR / EN) SUPPORT =====
+      const I18N = {
+        tr: {
+          portalTitle: 'İRSALİYE TAKİP PORTALI',
+          headerTitle: 'İRSALİYE TAKİP',
+          portalSub: 'Saha Teslimat, İade & Bölge Arşiv Sistemi',
+          salesLoginTab: 'Satışçı Girişi',
+          adminLoginTab: 'Admin Girişi',
+          lblUsername: 'Kullanıcı Adı',
+          lblRegion: 'Bölge',
+          lblPassword: 'Şifre',
+          btnShow: 'Göster',
+          btnHide: 'Gizle',
+          btnLogin: 'Giriş Yap',
+          demoHeader: 'Hızlı Test Hesapları',
+          demoSales: 'Satışçı (Demo)',
+          demoAdmin: 'Admin (Demo)',
+          btnPwd: 'Şifre',
+          btnLogout: 'Çıkış',
+          syncLocal: 'Önizleme / Yerel Mod (Drive bağlantısı Admin panelinde)',
+          syncActive: 'Google Drive bağlantısı aktif',
+          salesTabs: { home: 'Ana Sayfa', delivery: 'Ürün Teslimi', return: 'Ürün İadesi', history: 'Geçmiş Teslimatlar' },
+          salesMobile: { home: 'Ana Sayfa', delivery: 'Teslim', return: 'İade', history: 'Geçmiş' },
+          statDel: 'Teslim',
+          statRet: 'İade',
+          homeDelTitle: '1. Ürün Teslimi',
+          homeDelDesc: 'Klinik adı, irsaliye no, teslim alan ve irsaliye fotoğrafıyla yeni teslimat kaydı oluşturun.',
+          homeDelCta: 'Teslimat Başlat →',
+          homeRetTitle: '2. Ürün İadesi Al',
+          homeRetDesc: 'Önceden teslim edilen irsaliye numarasına istinaden değişim / iade ürün kaydı ve fotoğraf ekleyin.',
+          homeRetCta: 'İade Kaydet →',
+          recentTitle: 'Ürün Teslim',
+          viewAll: 'Tümünü Gör',
+          delBadge: 'TESLİMAT',
+          delTitle: 'Yeni Ürün Teslimi Kaydı',
+          retBadge: 'İADE / DEĞİŞİM',
+          retTitle: 'Ürün İadesi Kaydı',
+          retNotice: 'Değişim / iade form numarası bulunmadığı için, ürünler önceden teslim edilen irsaliye numarasına istinaden kaydedilir.',
+          btnCam: 'Kamera ile Çek',
+          btnGal: 'Galeriden Seç',
+          btnSaveDel: 'Teslimatı Kaydet ve Arşivle',
+          btnSaveRet: 'İade Kaydını Oluştur',
+          adminTabs: { dashboard: 'Bölgeler Dashboard', manage: 'Bölge & Kullanıcılar', deploy: 'GitHub & Drive Kurulum' },
+          btnExport: 'Excel (CSV) İndir',
+          kpiTotal: 'Toplam İrsaliye Kaydı',
+          kpiDelivered: 'Ürün Teslimi',
+          kpiReturned: 'Ürün İadesi',
+          kpiRegionsReps: 'Aktif Bölge / Satışçı',
+          filterSearch: 'Hızlı Arama',
+          filterRegion: 'Bölge',
+          filterRep: 'Satışçı',
+          filterDate: 'Takvim / Tarih',
+          filterAll: 'Tümü',
+          filterDel: 'Teslim',
+          filterRet: 'İade',
+          filterPh: 'Bölge, satışçı, irsaliye no veya klinik...',
+          lblClinic: 'Klinik Adı *',
+          lblWaybill: 'İrsaliye Numarası *',
+          lblRetWaybill: 'İstinaden İrsaliye No *',
+          lblReceiver: 'Teslim Alan Kişi *',
+          lblDelPhoto: 'İrsaliye Fotoğrafı *',
+          lblRetPhoto: 'İade Ürün / Belge Fotoğrafı *',
+          lblNotes: 'Açıklama',
+          lblRetNotes: 'Açıklama *',
+          btnRemove: 'Kaldır',
+          btnClose: 'Kapat ✕',
+          btnSwitchCam: 'Ön / Arka',
+          btnCancel: 'Vazgeç',
+          btnUpdate: 'Güncelle',
+          manageRegionsTitle: 'Bölgeler (Drive Klasörleri)',
+          manageAddUserTitle: 'Yeni Satışçı veya Admin Oluştur',
+          manageUsersTable: 'Kayıtlı Kullanıcılar ve Şifre İşlemleri',
+          btnAdd: 'Ekle',
+          btnCreateUser: 'Kullanıcıyı Oluştur',
+          camFallbackBtn: 'Cihaz Kamerasını / Dosyayı Aç',
+          camHint: 'İrsaliyeyi çerçeve içine hizalayıp çekin',
+          welcomePrefix: 'Hoş geldin',
+          regionSuffix: 'BÖLGESİ'
+        },
+        en: {
+          portalTitle: 'DELIVERY NOTE TRACKING PORTAL',
+          headerTitle: 'DELIVERY NOTE TRACKING',
+          portalSub: 'Field Delivery, Return & Region Archive System',
+          salesLoginTab: 'Sales Rep Login',
+          adminLoginTab: 'Admin Login',
+          lblUsername: 'Username',
+          lblRegion: 'Region',
+          lblPassword: 'Password',
+          btnShow: 'Show',
+          btnHide: 'Hide',
+          btnLogin: 'Sign In',
+          demoHeader: 'Quick Demo Accounts',
+          demoSales: 'Sales Rep (Demo)',
+          demoAdmin: 'Admin (Demo)',
+          btnPwd: 'Password',
+          btnLogout: 'Sign Out',
+          syncLocal: 'Preview / Local Mode (Drive setup in Admin panel)',
+          syncActive: 'Google Drive sync active',
+          salesTabs: { home: 'Home', delivery: 'Product Delivery', return: 'Product Return', history: 'Past Deliveries' },
+          salesMobile: { home: 'Home', delivery: 'Deliver', return: 'Return', history: 'History' },
+          statDel: 'Delivered',
+          statRet: 'Returned',
+          homeDelTitle: '1. Product Delivery',
+          homeDelDesc: 'Record a new delivery with clinic name, waybill number, recipient, and waybill photo.',
+          homeDelCta: 'Start Delivery →',
+          homeRetTitle: '2. Product Return',
+          homeRetDesc: 'Log an exchange or return linked to a previously delivered waybill number with photo.',
+          homeRetCta: 'Record Return →',
+          recentTitle: 'Product Delivery ',
+          viewAll: 'View All',
+          delBadge: 'DELIVERY',
+          delTitle: 'New Product Delivery Record',
+          retBadge: 'RETURN / EXCHANGE',
+          retTitle: 'Product Return Record',
+          retNotice: 'Since there is no separate exchange/return form number, items are logged against the delivered waybill number.',
+          btnCam: 'Take Photo',
+          btnGal: 'Choose from Gallery',
+          btnSaveDel: 'Save & Archive Delivery',
+          btnSaveRet: 'Create Return Record',
+          adminTabs: { dashboard: 'Regions Dashboard', manage: 'Regions & Users', deploy: 'GitHub & Drive Setup' },
+          btnExport: 'Export CSV (Excel)',
+          kpiTotal: 'Total Waybill Records',
+          kpiDelivered: 'Deliveries',
+          kpiReturned: 'Returns',
+          kpiRegionsReps: 'Active Regions / Reps',
+          filterSearch: 'Quick Search',
+          filterRegion: 'Region',
+          filterRep: 'Sales Rep',
+          filterDate: 'Calendar / Date',
+          filterAll: 'All',
+          filterDel: 'Delivery',
+          filterRet: 'Return',
+          filterPh: 'Search region, rep, waybill or clinic...',
+          lblClinic: 'Clinic Name *',
+          lblWaybill: 'Waybill Number *',
+          lblRetWaybill: 'Reference Waybill No *',
+          lblReceiver: 'Received By *',
+          lblDelPhoto: 'Waybill Photo *',
+          lblRetPhoto: 'Return Item / Doc Photo *',
+          lblNotes: 'Notes',
+          lblRetNotes: 'Notes *',
+          btnRemove: 'Remove',
+          btnClose: 'Close ✕',
+          btnSwitchCam: 'Front / Back',
+          btnCancel: 'Cancel',
+          btnUpdate: 'Update',
+          manageRegionsTitle: 'Regions (Drive Folders)',
+          manageAddUserTitle: 'Create Sales Rep or Admin',
+          manageUsersTable: 'Registered Users & Passwords',
+          btnAdd: 'Add',
+          btnCreateUser: 'Create User',
+          camFallbackBtn: 'Open Device Camera / File',
+          camHint: 'Align the waybill inside the frame and capture',
+          welcomePrefix: 'Welcome',
+          regionSuffix: 'REGION'
+        }
+      };
+
+      function setText(el, val) {
+        if (el) el.textContent = val;
+      }
+
+      function applyLanguage(lang) {
+        state.lang = lang === 'en' ? 'en' : 'tr';
+        saveState();
+        document.documentElement.lang = state.lang;
+        const t = I18N[state.lang];
+
+        // Update all TR | EN toggle pills
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          const active = btn.dataset.langBtn === state.lang;
+          btn.classList.toggle('bg-dio-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('hover:text-slate-900', !active);
+        });
+
+        // Login Screen
+        setText(document.querySelector('#loginView h1'), t.portalTitle);
+        setText(document.querySelector('label[for="loginUsername"]'), t.lblUsername);
+        const luInp = document.getElementById('loginUsername');
+        if (luInp) luInp.placeholder = state.lang === 'en' ? 'Your username' : 'Kullanıcı adınız';
+        setText(document.querySelector('label[for="loginRegion"]'), t.lblRegion);
+        setText(document.querySelector('label[for="loginPassword"]'), t.lblPassword);
+        const pwdInp = document.getElementById('loginPassword');
+        setText(document.getElementById('toggleLoginPwd'), pwdInp.type === 'password' ? t.btnShow : t.btnHide);
+        setText(document.querySelector('#loginForm button[type="submit"]'), t.btnLogin);
+
+        // Header
+        setText(document.querySelector('header .font-extrabold.text-dio-800'), t.headerTitle);
+        setText(document.getElementById('openPwdModalBtn'), t.btnPwd);
+        setText(document.getElementById('logoutBtn'), t.btnLogout);
+
+        // Sales Banner & Tabs
+        if (currentUser && currentUser.role === 'sales') {
+          setText(document.getElementById('salesRegionBadge'), `${currentUser.region.toUpperCase()} ${t.regionSuffix}`);
+          setText(document.getElementById('salesGreeting'), `${t.welcomePrefix}, ${currentUser.fullName}`);
+        }
+        document.querySelectorAll('.sales-tab-btn').forEach((b) => {
+          if (t.salesTabs[b.dataset.salesTab]) b.textContent = t.salesTabs[b.dataset.salesTab];
+        });
+        document.querySelectorAll('.sales-mobile-btn').forEach((b) => {
+          const k = b.dataset.salesTab;
+          if (t.salesMobile[k] && b.lastChild) {
+            b.lastChild.textContent = ' ' + t.salesMobile[k];
+          }
+        });
+        setText(document.querySelector('#salesDeliveryCount + div'), t.statDel);
+        setText(document.querySelector('#salesReturnCount + div'), t.statRet);
+
+        // Sales Home Cards
+        const homeCards = document.querySelectorAll('#salesTabHome button[data-jump-sales]');
+        if (homeCards[0]) {
+          setText(homeCards[0].querySelector('h3'), t.homeDelTitle);
+          setText(homeCards[0].querySelector('p'), t.homeDelDesc);
+          setText(homeCards[0].querySelector('span'), t.homeDelCta);
+        }
+        if (homeCards[1]) {
+          setText(homeCards[1].querySelector('h3'), t.homeRetTitle);
+          setText(homeCards[1].querySelector('p'), t.homeRetDesc);
+          setText(homeCards[1].querySelector('span'), t.homeRetCta);
+        }
+        setText(document.querySelector('#salesTabHome .glass-card h3'), t.recentTitle);
+        setText(document.querySelector('#salesTabHome .glass-card button[data-jump-sales="history"]'), t.viewAll);
+
+        // Delivery Form
+        setText(document.querySelector('#salesTabDelivery span.bg-emerald-50'), t.delBadge);
+        setText(document.querySelector('#salesTabDelivery h3'), t.delTitle);
+        const delLabels = document.querySelectorAll('#deliveryForm > div > label, #deliveryForm .grid > div > label');
+        if (delLabels[0]) delLabels[0].textContent = t.lblClinic;
+        if (delLabels[1]) delLabels[1].textContent = t.lblWaybill;
+        if (delLabels[2]) delLabels[2].textContent = t.lblReceiver;
+        if (delLabels[3]) delLabels[3].textContent = t.lblDelPhoto;
+        if (delLabels[4]) delLabels[4].textContent = t.lblNotes;
+        const delCam = document.getElementById('delCameraBtn');
+        if (delCam && delCam.lastChild) delCam.lastChild.textContent = ' ' + t.btnCam;
+        const delGal = document.querySelector('#delGalleryInput')?.parentElement;
+        if (delGal) delGal.childNodes.forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = ' ' + t.btnGal + ' '; });
+        setText(document.getElementById('delClearPhoto'), t.btnRemove);
+        setText(document.querySelector('#deliveryForm button[type="submit"]'), t.btnSaveDel);
+
+        // Return Form
+        setText(document.querySelector('#salesTabReturn span.bg-amber-50'), t.retBadge);
+        setText(document.querySelector('#salesTabReturn h3'), t.retTitle);
+        setText(document.querySelector('#salesTabReturn .bg-amber-50.border-amber-200'), t.retNotice);
+        const retLabels = document.querySelectorAll('#returnForm > div > label, #returnForm .grid > div > label');
+        if (retLabels[0]) retLabels[0].textContent = t.lblClinic;
+        if (retLabels[1]) retLabels[1].textContent = t.lblRetWaybill;
+        if (retLabels[2]) retLabels[2].textContent = t.lblRetPhoto;
+        if (retLabels[3]) retLabels[3].textContent = t.lblRetNotes;
+        const retCam = document.getElementById('retCameraBtn');
+        if (retCam && retCam.lastChild) retCam.lastChild.textContent = ' ' + t.btnCam;
+        const retGal = document.querySelector('#retGalleryInput')?.parentElement;
+        if (retGal) retGal.childNodes.forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = ' ' + t.btnGal + ' '; });
+        setText(document.getElementById('retClearPhoto'), t.btnRemove);
+        setText(document.querySelector('#returnForm button[type="submit"]'), t.btnSaveRet);
+
+        // Admin Panel
+        document.querySelectorAll('.admin-tab-btn').forEach((b) => {
+          if (t.adminTabs[b.dataset.adminTab]) b.textContent = t.adminTabs[b.dataset.adminTab];
+        });
+        const expBtn = document.getElementById('exportCsvBtn');
+        if (expBtn && expBtn.lastChild) expBtn.lastChild.textContent = ' ' + t.btnExport;
+
+        // Admin Filters & KPIs
+        const filterLabels = document.querySelectorAll('#adminTabDashboard label');
+        if (filterLabels[0]) filterLabels[0].textContent = t.filterSearch;
+        if (filterLabels[1]) filterLabels[1].textContent = t.filterRegion;
+        if (filterLabels[2]) filterLabels[2].textContent = t.filterRep;
+        if (filterLabels[3]) filterLabels[3].textContent = t.filterDate;
+        const adminSearch = document.getElementById('adminSearch');
+        if (adminSearch) adminSearch.placeholder = t.filterPh;
+        const typeOpts = document.querySelectorAll('#adminFilterType option');
+        if (typeOpts[0]) typeOpts[0].textContent = t.filterAll;
+        if (typeOpts[1]) typeOpts[1].textContent = t.filterDel;
+        if (typeOpts[2]) typeOpts[2].textContent = t.filterRet;
+
+        setText(document.getElementById('kpiTotal')?.previousElementSibling, t.kpiTotal);
+        setText(document.getElementById('kpiDelivered')?.previousElementSibling, t.kpiDelivered);
+        setText(document.getElementById('kpiReturned')?.previousElementSibling, t.kpiReturned);
+        setText(document.getElementById('kpiRegionsReps')?.previousElementSibling, t.kpiRegionsReps);
+
+        // Admin Manage
+        const manageH3s = document.querySelectorAll('#adminTabManage h3');
+        if (manageH3s[0]) manageH3s[0].textContent = t.manageRegionsTitle;
+        if (manageH3s[1]) manageH3s[1].textContent = t.manageAddUserTitle;
+        if (manageH3s[2]) manageH3s[2].textContent = t.manageUsersTable;
+        setText(document.querySelector('#addRegionForm button[type="submit"]'), t.btnAdd);
+        setText(document.querySelector('#addUserForm button[type="submit"]'), t.btnCreateUser);
+
+        // Camera & Lightbox & Modals
+        setText(document.getElementById('cameraSwitchBtn'), t.btnSwitchCam);
+        setText(document.getElementById('cameraCloseBtn'), t.btnClose);
+        setText(document.getElementById('lightboxClose'), t.btnClose);
+        setText(document.getElementById('cameraFallbackFileBtn'), t.camFallbackBtn);
+        setText(document.querySelector('#cameraModalTitle + div'), t.camHint);
+        setText(document.getElementById('pwdModalCancel'), t.btnCancel);
+        setText(document.querySelector('#pwdModalForm button[type="submit"]'), t.btnUpdate);
+
+        // History filter chips
+        document.querySelectorAll('.hist-filter-btn').forEach((b) => {
+          if (b.dataset.histFilter === 'all') b.textContent = t.filterAll;
+          if (b.dataset.histFilter === 'TESLIM') b.textContent = t.filterDel;
+          if (b.dataset.histFilter === 'IADE') b.textContent = t.filterRet;
+        });
+      }
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyLanguage(btn.dataset.langBtn);
+          showToast(state.lang === 'en' ? 'Language switched to English.' : 'Dil Türkçe olarak değiştirildi.', 'info');
+        });
+      });
+
+      // Apply initial saved language
+      applyLanguage(state.lang || 'tr');
+
+      // Auto-uppercase (Turkish locale: i -> İ, ı -> I) while typing
+      ['delClinic', 'delWaybill', 'delReceiver', 'delNotes', 'retClinic', 'retWaybill', 'retNotes'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          const start = el.selectionStart;
+          const end = el.selectionEnd;
+          const upper = toTrUpper(el.value);
+          if (el.value !== upper) {
+            el.value = upper;
+            try { el.setSelectionRange(start, end); } catch (e) {}
+          }
+        });
+      });
+
+      // Lightbox Close
+      document.getElementById('lightboxClose').addEventListener('click', () => {
+        document.getElementById('lightbox').classList.add('hidden');
+      });
+      document.getElementById('lightbox').addEventListener('click', (e) => {
+        if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.add('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>

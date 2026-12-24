@@ -1061,7 +1061,7 @@ function doPost(e) {
       }
 
       const DEFAULT_STATE = {
-        webhookUrl: 'https://script.google.com/macros/s/AKfycbypEY-rA2VMIJ2E9Lj0LCJExQ8ixzgMgetdgUzB1S8aIGrdv_TwYmDBfSRUPAU-L_WC6A/exec',
+        webhookUrl: 'https://script.google.com/macros/s/AKfycbxU443Nf8jPd3BlyHCvfiE9ZEx_9M3xiZyKTyQrfVAjdwpIWRk3hSgO7Tx3SGKxOmiquQ/exec',
         regions: ['Marmara', 'Ege', 'İç Anadolu', 'Akdeniz', 'Güneydoğu', 'Karadeniz'],
         users: [
           { id: 'u1', username: 'admin', fullName: 'Merkez Yönetici', role: 'admin', region: 'Tüm Bölgeler', password: 'admin123' },
@@ -1212,7 +1212,7 @@ function doPost(e) {
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.regions)) {
-              if (!parsed.webhookUrl) parsed.webhookUrl = 'https://script.google.com/macros/s/AKfycbypEY-rA2VMIJ2E9Lj0LCJExQ8ixzgMgetdgUzB1S8aIGrdv_TwYmDBfSRUPAU-L_WC6A/exec';
+              if (!parsed.webhookUrl || parsed.webhookUrl === 'https://script.google.com/macros/s/AKfycbypEY-rA2VMIJ2E9Lj0LCJExQ8ixzgMgetdgUzB1S8aIGrdv_TwYmDBfSRUPAU-L_WC6A/exec') parsed.webhookUrl = 'https://script.google.com/macros/s/AKfycbxU443Nf8jPd3BlyHCvfiE9ZEx_9M3xiZyKTyQrfVAjdwpIWRk3hSgO7Tx3SGKxOmiquQ/exec';
               return parsed;
             }
           }

@@ -185,6 +185,15 @@
           </div>
           <button
             type="button"
+            id="headerDeployBtn"
+            title="GitHub & Drive Kurulum"
+            class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold text-dio-700 bg-dio-50 hover:bg-dio-100 border border-dio-200 transition flex items-center gap-1"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="hidden sm:inline">Kurulum</span>
+          </button>
+          <button
+            type="button"
             id="openPwdModalBtn"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
           >
@@ -424,7 +433,6 @@
           <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 overflow-x-auto max-w-full">
             <button type="button" data-admin-tab="dashboard" class="admin-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition tab-pill-active">Bölgeler Dashboard</button>
             <button type="button" data-admin-tab="manage" class="admin-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">Bölge &amp; Kullanıcılar</button>
-            <button type="button" data-admin-tab="deploy" class="admin-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">GitHub &amp; Drive Kurulum</button>
           </div>
           <button type="button" id="exportCsvBtn" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 shrink-0">
             <svg class="w-4 h-4 text-dio-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -654,6 +662,85 @@
     </div>
   </div>
 
+  <!-- EDIT RECORD MODAL -->
+  <div id="editRecModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-2xl">
+      <h3 class="text-base font-extrabold text-slate-900 mb-1">Kaydı Düzenle</h3>
+      <p class="text-xs text-slate-500 mb-4" id="editRecMeta"></p>
+      <form id="editRecForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Klinik Adı *</label>
+          <input id="editRecClinic" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">İrsaliye No *</label>
+          <input id="editRecWaybill" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Teslim Alan</label>
+          <input id="editRecReceiver" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Açıklama</label>
+          <textarea id="editRecNotes" rows="3" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none uppercase resize-none"></textarea>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="editRecCancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Vazgeç</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-dio-600 hover:bg-dio-700 text-xs font-bold text-white">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RENAME REGION MODAL -->
+  <div id="editRegionModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-5 shadow-2xl">
+      <h3 class="text-base font-extrabold text-slate-900 mb-1">Bölge Adını Düzenle</h3>
+      <p class="text-xs text-slate-500 mb-4" id="editRegionSub"></p>
+      <form id="editRegionForm" class="space-y-3">
+        <input id="editRegionInput" type="text" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none" />
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="editRegionCancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Vazgeç</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-dio-600 hover:bg-dio-700 text-xs font-bold text-white">Güncelle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT USER MODAL -->
+  <div id="editUserModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-2xl">
+      <h3 class="text-base font-extrabold text-slate-900 mb-3">Kullanıcıyı Düzenle</h3>
+      <form id="editUserForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Ad Soyad *</label>
+          <input id="editUserFullName" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kullanıcı Adı *</label>
+          <input id="editUserUsername" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none lowercase" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Yetki</label>
+            <select id="editUserRole" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none">
+              <option value="sales">Satışçı</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bölge</label>
+            <select id="editUserRegion" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-dio-600 outline-none"></select>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="editUserCancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Vazgeç</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-dio-600 hover:bg-dio-700 text-xs font-bold text-white">Güncelle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- PHOTO LIGHTBOX -->
   <div id="lightbox" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur flex flex-col items-center justify-center p-4">
     <div class="w-full max-w-3xl flex items-center justify-between text-white mb-3">
@@ -661,7 +748,10 @@
         <div id="lightboxTitle" class="text-sm font-bold truncate"></div>
         <div id="lightboxMeta" class="text-[11px] text-slate-300 truncate"></div>
       </div>
-      <button type="button" id="lightboxClose" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0">Kapat ✕</button>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="lightboxDriveLink" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-lg bg-dio-600 hover:bg-dio-700 text-xs font-bold text-white">Drive'da Aç ↗</a>
+        <button type="button" id="lightboxClose" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0">Kapat ✕</button>
+      </div>
     </div>
     <img id="lightboxImg" src="" alt="Fotoğraf önizleme" class="max-h-[78vh] max-w-full rounded-xl object-contain bg-slate-900 border border-white/10" />
   </div>
@@ -702,23 +792,83 @@
       'use strict';
 
       const STORAGE_KEY = 'dio_irsaliye_state_v1';
+      const SESSION_KEY = 'dio_session_v1';
+      const EDIT_WINDOW_MS = 5 * 60 * 1000;
+
+      function saveSession(token, user) {
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify({ token, user })); } catch (e) {}
+      }
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+      }
+      function clearSession() {
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      }
+
+      function driveImageUrl(url) {
+        if (!url) return '';
+        const s = String(url);
+        if (s.startsWith('data:')) return s;
+        const m1 = s.match(/\/d\/([a-zA-Z0-9_-]{15,})/);
+        if (m1) return 'https://drive.google.com/thumbnail?id=' + m1[1] + '&sz=w1200';
+        const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+        if (m2) return 'https://drive.google.com/thumbnail?id=' + m2[1] + '&sz=w1200';
+        return s;
+      }
+
+      function cleanDateStr(val) {
+        const s = String(val || '');
+        const m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return m[0];
+        const d = new Date(s);
+        if (!isNaN(d.getTime()) && d.getFullYear() > 1990) return d.toISOString().slice(0, 10);
+        return s.slice(0, 10);
+      }
+
+      function cleanTimeStr(val) {
+        const s = String(val || '');
+        const m = s.match(/(\d{1,2}):(\d{2})/);
+        if (m) return m[1].padStart(2, '0') + ':' + m[2];
+        return s.slice(0, 5);
+      }
+
+      function getRecordCreatedMs(rec) {
+        if (rec.createdAtMs) return Number(rec.createdAtMs);
+        const m = String(rec.id || '').match(/^r_(\d{10,})$/);
+        if (m) return Number(m[1]);
+        const d = Date.parse(cleanDateStr(rec.date) + 'T' + cleanTimeStr(rec.time) + ':00+03:00');
+        return isNaN(d) ? 0 : d;
+      }
+
+      function canEditRecord(rec) {
+        if (!currentUser) return false;
+        if (currentUser.role === 'admin') return true;
+        if (rec.repId !== currentUser.id) return false;
+        return (Date.now() - getRecordCreatedMs(rec)) <= EDIT_WINDOW_MS;
+      }
+
+      function remainingEditMins(rec) {
+        const left = EDIT_WINDOW_MS - (Date.now() - getRecordCreatedMs(rec));
+        return Math.max(1, Math.ceil(left / 60000));
+      }
 
       const APPS_SCRIPT_TEMPLATE = `// ============================================================
-// DIO IMPLANT - İRSALİYE TAKİP PORTALI
-// Güvenli Sunucu Tarafı Doğrulama + Canlı Google Sheet & Drive
-// ============================================================
-// KURULUM (1 Dakika):
-// 1. script.google.com > Yeni Proje > Bu kodun tamamını yapıştır
-// 2. Dağıt > Yeni dağıtım > Web uygulaması
-//    - Şunun olarak yürüt: Ben (senin Google hesabın)
-//    - Erişimi olanlar: Herkes
-// 3. Verilen "/exec" URL'sini kopyala ve uygulamada
-//    Admin > GitHub & Drive Kurulum sekmesine yapıştırıp kaydet.
+// DIO IMPLANT - İRSALİYE TAKİP PORTALI (v2 - Güncel)
+// - SHA-256 Güvenli Giriş & Kalıcı Oturum (6 Saat Cache)
+// - Doğrudan Görünen Drive Fotoğrafları (thumbnail URL)
+// - Temiz Türkiye Tarih/Saat Formatı (1899 hatası yok)
+// - Satışçıya İlk 5 Dk Düzenle/Sil, Admin'e Sınırsız Düzenle/Sil
+// - Bölge Düzenle & Kullanıcı Düzenle
 // ============================================================
 
 const ROOT_FOLDER_NAME = 'DIO İrsaliye Takip';
 const DB_NAME = 'DIO_Irsaliye_DB';
-const TOKEN_TTL_SECONDS = 60 * 60 * 12; // 12 saat
+const TOKEN_TTL_SECONDS = 21600; // 6 saat (CacheService maksimumu)
+const EDIT_WINDOW_MS = 5 * 60 * 1000; // Satışçı için 5 dakika
 
 function hashPassword(pwd) {
   const raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(pwd || ''), Utilities.Charset.UTF_8);
@@ -727,6 +877,37 @@ function hashPassword(pwd) {
 
 function toTrUpper(str) {
   return String(str || '').toLocaleUpperCase('tr-TR');
+}
+
+function formatDateCell(val) {
+  if (!val) return '';
+  if (val instanceof Date) return Utilities.formatDate(val, 'Europe/Istanbul', 'yyyy-MM-dd');
+  const s = String(val).trim();
+  const m = s.match(/(\\d{4})-(\\d{2})-(\\d{2})/);
+  return m ? m[0] : s;
+}
+
+function formatTimeCell(val) {
+  if (!val) return '';
+  if (val instanceof Date) return Utilities.formatDate(val, 'Europe/Istanbul', 'HH:mm');
+  const s = String(val).trim();
+  const m = s.match(/(\\d{1,2}):(\\d{2})/);
+  return m ? (m[1].padStart(2, '0') + ':' + m[2]) : s;
+}
+
+function extractDriveFileId(url) {
+  if (!url) return '';
+  const s = String(url);
+  const m1 = s.match(/\\/d\\/([a-zA-Z0-9_-]{15,})/);
+  if (m1) return m1[1];
+  const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+  if (m2) return m2[1];
+  return '';
+}
+
+function toDirectDriveImage(url) {
+  const id = extractDriveFileId(url);
+  return id ? ('https://drive.google.com/thumbnail?id=' + id + '&sz=w1200') : String(url || '');
 }
 
 function getOrCreateFolder(parent, name) {
@@ -769,7 +950,6 @@ function getDb() {
     ]);
   }
 
-  // Varsayılan boş "Sheet1"/"Sayfa1" varsa temizle
   const defaultSheet = ss.getSheetByName('Sheet1') || ss.getSheetByName('Sayfa1');
   if (defaultSheet && ss.getSheets().length > 1) {
     try { ss.deleteSheet(defaultSheet); } catch (e) {}
@@ -801,33 +981,47 @@ function publicUser(u) {
   return { id: u.id, username: u.username, fullName: u.fullName, role: u.role, region: u.region };
 }
 
+function recordCreatedMs(id, dateStr, timeStr) {
+  const m = String(id || '').match(/^r_(\\d{10,})$/);
+  if (m) return Number(m[1]);
+  const parsed = Date.parse((dateStr || '') + 'T' + (timeStr || '00:00') + ':00+03:00');
+  return isNaN(parsed) ? 0 : parsed;
+}
+
 function readRecords(shRecords) {
   const rows = shRecords.getDataRange().getValues();
   return rows.slice(1)
     .filter((r) => String(r[0] || '').trim())
-    .map((r) => ({
-      id: String(r[0]),
-      createdAt: String(r[1]),
-      date: String(r[2]),
-      time: String(r[3]),
-      type: String(r[4]),
-      region: String(r[5]),
-      repId: String(r[6]),
-      repName: String(r[7]),
-      clinic: String(r[8]),
-      waybillNo: String(r[9]),
-      receiver: String(r[10]),
-      notes: String(r[11]),
-      fileName: String(r[12]),
-      fileUrl: String(r[13])
-    }))
+    .map((r) => {
+      const id = String(r[0]);
+      const date = formatDateCell(r[2]);
+      const time = formatTimeCell(r[3]);
+      const fileUrl = String(r[13] || '');
+      return {
+        id: id,
+        createdAt: date + (time ? ' ' + time : ''),
+        createdAtMs: recordCreatedMs(id, date, time),
+        date: date,
+        time: time,
+        type: String(r[4]),
+        region: String(r[5]),
+        repId: String(r[6]),
+        repName: String(r[7]),
+        clinic: String(r[8]),
+        waybillNo: String(r[9]),
+        receiver: String(r[10]),
+        notes: String(r[11]),
+        fileName: String(r[12]),
+        fileUrl: fileUrl,
+        photoUrl: toDirectDriveImage(fileUrl)
+      };
+    })
     .reverse();
 }
 
 function createSession(user) {
   const token = Utilities.getUuid() + '-' + Utilities.getUuid();
-  const payload = JSON.stringify(publicUser(user));
-  CacheService.getScriptCache().put('sess_' + token, payload, TOKEN_TTL_SECONDS);
+  CacheService.getScriptCache().put('sess_' + token, JSON.stringify(publicUser(user)), TOKEN_TTL_SECONDS);
   return token;
 }
 
@@ -848,7 +1042,7 @@ function doGet(e) {
     const { shRegions } = getDb();
     return jsonOut({ ok: true, regions: readRegions(shRegions) });
   }
-  return jsonOut({ ok: true, service: 'DIO İrsaliye Takip API' });
+  return jsonOut({ ok: true, service: 'DIO İrsaliye Takip API v2' });
 }
 
 function doPost(e) {
@@ -857,12 +1051,10 @@ function doPost(e) {
     const action = body.action || '';
     const db = getDb();
 
-    // 1. Herkese açık: Sadece bölge isimleri (şifre / kullanıcı / kayıt YOK)
     if (action === 'getPublicRegions') {
       return jsonOut({ ok: true, regions: readRegions(db.shRegions) });
     }
 
-    // 2. Güvenli sunucu tarafı giriş (şifre SHA-256 ile kontrol edilir)
     if (action === 'login') {
       const username = String(body.username || '').trim().toLowerCase();
       const region = String(body.region || '').trim();
@@ -880,16 +1072,17 @@ function doPost(e) {
       return jsonOut({ ok: true, token, user: publicUser(user) });
     }
 
-    // 3. Oturum doğrulaması gerektiren işlemler
     const session = getSession(body.token);
     if (!session) return jsonOut({ ok: false, authError: true, error: 'Oturum süresi doldu. Tekrar giriş yapın.' });
+
+    // Oturum süresini her aktif istekte yenile
+    CacheService.getScriptCache().put('sess_' + body.token, JSON.stringify(session), TOKEN_TTL_SECONDS);
 
     if (action === 'logout') {
       CacheService.getScriptCache().remove('sess_' + body.token);
       return jsonOut({ ok: true });
     }
 
-    // Yetkiye göre veri getirme
     if (action === 'getData') {
       const regions = readRegions(db.shRegions);
       const allRecords = readRecords(db.shRecords);
@@ -897,12 +1090,10 @@ function doPost(e) {
         const users = readUsers(db.shUsers).map(publicUser);
         return jsonOut({ ok: true, regions, users, records: allRecords });
       }
-      // Satışçı SADECE kendi kayıtlarını görür, başka kullanıcıları göremez
       const ownRecords = allRecords.filter((r) => r.repId === session.id);
       return jsonOut({ ok: true, regions, users: [session], records: ownRecords });
     }
 
-    // Teslimat veya İade ekle (fotoğraf otomatik Drive bölge/satışçı klasörüne kaydedilir)
     if (action === 'addRecord') {
       const rec = body.record || {};
       const region = session.role === 'admin' ? String(rec.region || session.region) : session.region;
@@ -912,8 +1103,9 @@ function doPost(e) {
       const receiver = toTrUpper(rec.receiver);
       const notes = toTrUpper(rec.notes);
       const type = rec.type === 'IADE' ? 'IADE' : 'TESLIM';
-      const date = String(rec.date || new Date().toISOString().slice(0, 10));
-      const time = String(rec.time || '00:00');
+      const now = new Date();
+      const date = formatDateCell(rec.date || Utilities.formatDate(now, 'Europe/Istanbul', 'yyyy-MM-dd'));
+      const time = formatTimeCell(rec.time || Utilities.formatDate(now, 'Europe/Istanbul', 'HH:mm'));
       const fileName = String(rec.fileName || (waybillNo + '_' + type + '_' + date + '.jpg'));
 
       let fileUrl = '';
@@ -923,26 +1115,95 @@ function doPost(e) {
         const base64Data = rec.photoBase64.split('base64,')[1];
         const blob = Utilities.newBlob(Utilities.base64Decode(base64Data), 'image/jpeg', fileName);
         const file = repFolder.createFile(blob);
+        try {
+          file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        } catch (shErr) {}
         fileUrl = file.getUrl();
       }
 
-      const newId = 'r_' + Date.now();
-      const createdAt = date + ' ' + time;
+      const nowMs = Date.now();
+      const newId = 'r_' + nowMs;
+      const createdAt = "'" + date + ' ' + time;
       db.shRecords.appendRow([
-        newId, createdAt, date, time, type, region, session.id,
+        newId, createdAt, "'" + date, "'" + time, type, region, session.id,
         repName, clinic, waybillNo, receiver, notes, fileName, fileUrl
       ]);
 
       return jsonOut({
         ok: true,
         record: {
-          id: newId, createdAt, date, time, type, region, repId: session.id,
-          repName, clinic, waybillNo, receiver, notes, fileName, fileUrl
+          id: newId,
+          createdAt: date + ' ' + time,
+          createdAtMs: nowMs,
+          date: date,
+          time: time,
+          type: type,
+          region: region,
+          repId: session.id,
+          repName: repName,
+          clinic: clinic,
+          waybillNo: waybillNo,
+          receiver: receiver,
+          notes: notes,
+          fileName: fileName,
+          fileUrl: fileUrl,
+          photoUrl: toDirectDriveImage(fileUrl)
         }
       });
     }
 
-    // Şifre değiştir (kullanıcı kendi şifresini, admin herkesinkini)
+    // Kayıt Düzenle (Admin: sınırsız | Satışçı: kendi kaydında ilk 5 dk)
+    if (action === 'updateRecord') {
+      const upd = body.record || {};
+      const targetId = String(upd.id || '');
+      const rows = db.shRecords.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === targetId) {
+          const rowRepId = String(rows[i][6]);
+          const rowDate = formatDateCell(rows[i][2]);
+          const rowTime = formatTimeCell(rows[i][3]);
+          const createdMs = recordCreatedMs(targetId, rowDate, rowTime);
+          if (session.role !== 'admin') {
+            if (rowRepId !== session.id) return jsonOut({ ok: false, error: 'Bu kaydı düzenleme yetkiniz yok.' });
+            if (Date.now() - createdMs > EDIT_WINDOW_MS) {
+              return jsonOut({ ok: false, error: '5 dakikalık düzenleme süresi doldu.' });
+            }
+          }
+          const clinic = toTrUpper(upd.clinic);
+          const waybillNo = toTrUpper(upd.waybillNo);
+          const receiver = toTrUpper(upd.receiver);
+          const notes = toTrUpper(upd.notes);
+          db.shRecords.getRange(i + 1, 9, 1, 4).setValues([[clinic, waybillNo, receiver, notes]]);
+          return jsonOut({ ok: true });
+        }
+      }
+      return jsonOut({ ok: false, error: 'Kayıt bulunamadı.' });
+    }
+
+    // Kayıt Sil (Admin: sınırsız | Satışçı: kendi kaydında ilk 5 dk)
+    if (action === 'deleteRecord') {
+      const targetId = String(body.recordId || '');
+      const rows = db.shRecords.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === targetId) {
+          const rowRepId = String(rows[i][6]);
+          const rowDate = formatDateCell(rows[i][2]);
+          const rowTime = formatTimeCell(rows[i][3]);
+          const createdMs = recordCreatedMs(targetId, rowDate, rowTime);
+          if (session.role !== 'admin') {
+            if (rowRepId !== session.id) return jsonOut({ ok: false, error: 'Bu kaydı silme yetkiniz yok.' });
+            if (Date.now() - createdMs > EDIT_WINDOW_MS) {
+              return jsonOut({ ok: false, error: '5 dakikalık silme süresi doldu.' });
+            }
+          }
+          db.shRecords.deleteRow(i + 1);
+          return jsonOut({ ok: true });
+        }
+      }
+      return jsonOut({ ok: false, error: 'Kayıt bulunamadı.' });
+    }
+
+    // Şifre değiştir
     if (action === 'changePassword') {
       const targetId = session.role === 'admin' && body.targetUserId ? String(body.targetUserId) : session.id;
       const newPwd = String(body.newPassword || '');
@@ -958,20 +1219,9 @@ function doPost(e) {
       return jsonOut({ ok: false, error: 'Kullanıcı bulunamadı.' });
     }
 
-    // ===== AŞAĞIDAKİ İŞLEMLER SADECE ADMIN YETKİSİYLE ÇALIŞIR =====
+    // ===== ADMIN YETKİLİ İŞLEMLER =====
     if (session.role !== 'admin') {
       return jsonOut({ ok: false, error: 'Bu işlem için Admin yetkisi gerekiyor.' });
-    }
-
-    if (action === 'deleteRecord') {
-      const rows = db.shRecords.getDataRange().getValues();
-      for (let i = 1; i < rows.length; i++) {
-        if (String(rows[i][0]) === String(body.recordId)) {
-          db.shRecords.deleteRow(i + 1);
-          return jsonOut({ ok: true });
-        }
-      }
-      return jsonOut({ ok: false, error: 'Kayıt bulunamadı.' });
     }
 
     if (action === 'addRegion') {
@@ -983,6 +1233,37 @@ function doPost(e) {
       }
       db.shRegions.appendRow([name]);
       getOrCreateFolder(db.root, name);
+      return jsonOut({ ok: true, regions: readRegions(db.shRegions) });
+    }
+
+    if (action === 'renameRegion') {
+      const oldName = String(body.oldName || '').trim();
+      const newName = String(body.newName || '').trim();
+      if (!oldName || !newName) return jsonOut({ ok: false, error: 'Bölge adı boş olamaz.' });
+      const rows = db.shRegions.getDataRange().getValues();
+      let updated = false;
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]).trim() === oldName) {
+          db.shRegions.getRange(i + 1, 1).setValue(newName);
+          updated = true;
+        }
+      }
+      if (!updated) return jsonOut({ ok: false, error: 'Bölge bulunamadı.' });
+
+      // Users & Records tablolarında da bölge adını güncelle
+      const uRows = db.shUsers.getDataRange().getValues();
+      for (let i = 1; i < uRows.length; i++) {
+        if (String(uRows[i][4]).trim() === oldName) db.shUsers.getRange(i + 1, 5).setValue(newName);
+      }
+      const rRows = db.shRecords.getDataRange().getValues();
+      for (let i = 1; i < rRows.length; i++) {
+        if (String(rRows[i][5]).trim() === oldName) db.shRecords.getRange(i + 1, 6).setValue(newName);
+      }
+      // Drive klasörünü yeniden adlandır
+      const fIter = db.root.getFoldersByName(oldName);
+      if (fIter.hasNext()) {
+        try { fIter.next().setName(newName); } catch (e) {}
+      }
       return jsonOut({ ok: true, regions: readRegions(db.shRegions) });
     }
 
@@ -1015,6 +1296,25 @@ function doPost(e) {
       const id = 'u_' + Date.now();
       db.shUsers.appendRow([id, username, fullName, role, region, hashPassword(password)]);
       return jsonOut({ ok: true, users: readUsers(db.shUsers).map(publicUser) });
+    }
+
+    if (action === 'updateUser') {
+      const u = body.user || {};
+      const targetId = String(u.id || '');
+      const fullName = String(u.fullName || '').trim();
+      const username = String(u.username || '').trim().toLowerCase();
+      const role = u.role === 'admin' ? 'admin' : 'sales';
+      const region = role === 'admin' ? 'Tüm Bölgeler' : String(u.region || '').trim();
+      if (!targetId || !fullName || !username) return jsonOut({ ok: false, error: 'Eksik kullanıcı bilgisi.' });
+
+      const rows = db.shUsers.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === targetId) {
+          db.shUsers.getRange(i + 1, 2, 1, 4).setValues([[username, fullName, role, region]]);
+          return jsonOut({ ok: true, users: readUsers(db.shUsers).map(publicUser) });
+        }
+      }
+      return jsonOut({ ok: false, error: 'Kullanıcı bulunamadı.' });
     }
 
     if (action === 'deleteUser') {
@@ -1165,6 +1465,7 @@ function doPost(e) {
         }
         if (data && data.authError) {
           sessionToken = '';
+          clearSession();
           currentUser = null;
           document.getElementById('appShell').classList.add('hidden');
           document.getElementById('loginView').classList.remove('hidden');
@@ -1191,9 +1492,17 @@ function doPost(e) {
           if (data && data.ok) {
             state.regions = data.regions || state.regions;
             state.users = data.users || state.users;
-            state.records = (data.records || []).map((r) => Object.assign({}, r, {
-              photo: r.photo || (r.fileUrl ? r.fileUrl : makeDemoPhotoSvg(r.repName, r.waybillNo, r.clinic, (r.date || '') + ' ' + (r.time || ''), r.type === 'IADE'))
-            }));
+            state.records = (data.records || []).map((r) => {
+              const dt = cleanDateStr(r.date);
+              const tm = cleanTimeStr(r.time);
+              const directPhoto = driveImageUrl(r.photoUrl || r.fileUrl || r.photo);
+              return Object.assign({}, r, {
+                date: dt,
+                time: tm,
+                createdAtMs: r.createdAtMs || getRecordCreatedMs(r),
+                photo: directPhoto || makeDemoPhotoSvg(r.repName, r.waybillNo, r.clinic, dt + ' ' + tm, r.type === 'IADE')
+              });
+            });
             populateRegionSelects();
             populateAdminRepFilter();
             if (currentUser && currentUser.role === 'admin') {
@@ -1286,8 +1595,15 @@ function doPost(e) {
 
       function openLightbox(rec) {
         document.getElementById('lightboxTitle').textContent = rec.fileName || (rec.waybillNo + ' - ' + rec.clinic);
-        document.getElementById('lightboxMeta').textContent = `${rec.region} • ${rec.repName} • ${rec.date} ${rec.time}`;
-        document.getElementById('lightboxImg').src = rec.photo;
+        document.getElementById('lightboxMeta').textContent = `${rec.region} • ${rec.repName} • ${cleanDateStr(rec.date)} ${cleanTimeStr(rec.time)}`;
+        document.getElementById('lightboxImg').src = driveImageUrl(rec.photoUrl || rec.fileUrl || rec.photo);
+        const dl = document.getElementById('lightboxDriveLink');
+        if (rec.fileUrl) {
+          dl.href = rec.fileUrl;
+          dl.classList.remove('hidden');
+        } else {
+          dl.classList.add('hidden');
+        }
         document.getElementById('lightbox').classList.remove('hidden');
       }
 
@@ -1398,6 +1714,7 @@ function doPost(e) {
             errEl.classList.add('hidden');
             sessionToken = res.token;
             currentUser = res.user;
+            saveSession(sessionToken, currentUser);
             enterApp();
             await refreshServerData();
             return;
@@ -1424,6 +1741,7 @@ function doPost(e) {
 
         errEl.classList.add('hidden');
         currentUser = user;
+        saveSession('', currentUser);
         enterApp();
       }
 
@@ -1435,6 +1753,7 @@ function doPost(e) {
             ? `Admin: ${currentUser.fullName} • ${currentUser.region}`
             : `Satışçı: ${currentUser.fullName} • ${currentUser.region}`;
 
+        document.getElementById('headerDeployBtn').classList.toggle('hidden', currentUser.role !== 'admin');
         if (currentUser.role === 'admin') {
           document.getElementById('salesPanel').classList.add('hidden');
           document.getElementById('salesBottomNav').classList.add('hidden');
@@ -1654,8 +1973,12 @@ function doPost(e) {
               ${isRet ? `<div class="text-[11px] text-amber-700 font-medium">İstinaden irsaliye: ${escapeHtml(rec.waybillNo)}</div>` : ''}
               ${rec.notes ? `<p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHtml(rec.notes)}</p>` : ''}
               <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                <div class="text-[10px] text-slate-400 truncate" title="${escapeHtml(rec.fileName)}">${rec.date} ${rec.time} • ${escapeHtml(rec.fileName)}</div>
-                ${showDelete ? `<button type="button" data-del-rec="${rec.id}" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">Sil</button>` : ''}
+                <div class="text-[10px] text-slate-400 truncate" title="${escapeHtml(rec.fileName)}">${cleanDateStr(rec.date)} ${cleanTimeStr(rec.time)} • ${escapeHtml(rec.fileName)}</div>
+                ${(showDelete || canEditRecord(rec)) ? `<div class="flex items-center gap-2 shrink-0">
+                  ${currentUser && currentUser.role === 'sales' ? `<span class="text-[10px] font-semibold text-amber-600">${remainingEditMins(rec)} dk</span>` : ''}
+                  <button type="button" data-edit-rec="${rec.id}" class="text-[11px] font-bold text-dio-600 hover:underline">Düzenle</button>
+                  <button type="button" data-del-rec="${rec.id}" class="text-[11px] font-bold text-rose-600 hover:underline">Sil</button>
+                </div>` : ''}
               </div>
             </div>
           </div>`;
@@ -1668,14 +1991,39 @@ function doPost(e) {
             if (rec) openLightbox(rec);
           });
         });
+        container.querySelectorAll('[data-edit-rec]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const rec = state.records.find((r) => r.id === el.dataset.editRec);
+            if (!rec) return;
+            editingRecordId = rec.id;
+            document.getElementById('editRecMeta').textContent = `${rec.region} • ${rec.repName} • ${cleanDateStr(rec.date)} ${cleanTimeStr(rec.time)}`;
+            document.getElementById('editRecClinic').value = toTrUpper(rec.clinic);
+            document.getElementById('editRecWaybill').value = toTrUpper(rec.waybillNo);
+            document.getElementById('editRecReceiver').value = toTrUpper(rec.receiver || '');
+            document.getElementById('editRecNotes').value = toTrUpper(rec.notes || '');
+            document.getElementById('editRecModal').classList.remove('hidden');
+          });
+        });
         container.querySelectorAll('[data-del-rec]').forEach((el) => {
           el.addEventListener('click', () => {
             const id = el.dataset.delRec;
             openConfirm('Bu irsaliye kaydını silmek istediğinize emin misiniz?', () => {
-              if (state.webhookUrl && sessionToken) apiCall('deleteRecord', { recordId: id }).catch(() => {});
+              if (state.webhookUrl && sessionToken) {
+                apiCall('deleteRecord', { recordId: id }).then((res) => {
+                  if (res && !res.ok) {
+                    showToast(res.error || 'Kayıt silinemedi.', 'error');
+                    return;
+                  }
+                  state.records = state.records.filter((r) => r.id !== id);
+                  saveState();
+                  if (currentUser && currentUser.role === 'admin') renderAdminDashboard(); else renderSalesViews();
+                  showToast('Kayıt silindi.', 'info');
+                });
+                return;
+              }
               state.records = state.records.filter((r) => r.id !== id);
               saveState();
-              renderAdminDashboard();
+              if (currentUser && currentUser.role === 'admin') renderAdminDashboard(); else renderSalesViews();
               showToast('Kayıt silindi.', 'info');
             });
           });
@@ -1875,9 +2223,21 @@ function doPost(e) {
           return `
             <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
               <div class="text-xs font-bold text-slate-800 truncate">📁 ${escapeHtml(reg)} <span class="font-normal text-slate-400">(${count} kişi)</span></div>
-              <button type="button" data-del-region="${escapeHtml(reg)}" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">Sil</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-edit-region="${escapeHtml(reg)}" class="text-[11px] font-bold text-dio-600 hover:underline">Düzenle</button>
+                <button type="button" data-del-region="${escapeHtml(reg)}" class="text-[11px] font-bold text-rose-600 hover:underline">Sil</button>
+              </div>
             </div>`;
         }).join('');
+
+        regList.querySelectorAll('[data-edit-region]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            editingRegionOldName = btn.dataset.editRegion;
+            document.getElementById('editRegionSub').textContent = `Mevcut ad: ${editingRegionOldName}`;
+            document.getElementById('editRegionInput').value = editingRegionOldName;
+            document.getElementById('editRegionModal').classList.remove('hidden');
+          });
+        });
 
         regList.querySelectorAll('[data-del-region]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1909,10 +2269,26 @@ function doPost(e) {
             </td>
             <td class="px-5 py-3 text-slate-600">${escapeHtml(u.region)}</td>
             <td class="px-5 py-3 text-right space-x-2 whitespace-nowrap">
+              <button type="button" data-edit-user="${u.id}" class="text-xs font-bold text-slate-700 hover:underline">Düzenle</button>
               <button type="button" data-pwd-user="${u.id}" class="text-xs font-bold text-dio-600 hover:underline">Şifre</button>
               ${u.id !== currentUser.id ? `<button type="button" data-del-user="${u.id}" class="text-xs font-bold text-rose-600 hover:underline">Sil</button>` : ''}
             </td>
           </tr>`).join('');
+
+        tbody.querySelectorAll('[data-edit-user]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const u = state.users.find((x) => x.id === btn.dataset.editUser);
+            if (!u) return;
+            editingUserId = u.id;
+            document.getElementById('editUserFullName').value = u.fullName;
+            document.getElementById('editUserUsername').value = u.username;
+            document.getElementById('editUserRole').value = u.role;
+            const regSel = document.getElementById('editUserRegion');
+            regSel.innerHTML = state.regions.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+            if (state.regions.includes(u.region)) regSel.value = u.region;
+            document.getElementById('editUserModal').classList.remove('hidden');
+          });
+        });
 
         tbody.querySelectorAll('[data-pwd-user]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1975,6 +2351,7 @@ function doPost(e) {
       document.getElementById('logoutBtn').addEventListener('click', () => {
         if (state.webhookUrl && sessionToken) apiCall('logout').catch(() => {});
         sessionToken = '';
+        clearSession();
         currentUser = null;
         document.getElementById('appShell').classList.add('hidden');
         document.getElementById('loginView').classList.remove('hidden');
@@ -2145,6 +2522,7 @@ function doPost(e) {
 
         const rec = {
           id: 'r_' + Date.now(),
+          createdAtMs: Date.now(),
           type: 'TESLIM',
           region: currentUser.region,
           repId: currentUser.id,
@@ -2184,6 +2562,7 @@ function doPost(e) {
 
         const rec = {
           id: 'r_' + Date.now(),
+          createdAtMs: Date.now(),
           type: 'IADE',
           region: currentUser.region,
           repId: currentUser.id,
@@ -2734,6 +3113,134 @@ function doPost(e) {
           }
         });
       });
+
+      let editingRecordId = null;
+      let editingRegionOldName = null;
+      let editingUserId = null;
+
+      // Top-right Admin Setup button
+      document.getElementById('headerDeployBtn').addEventListener('click', () => {
+        if (currentUser && currentUser.role === 'admin') switchAdminTab('deploy');
+      });
+
+      // Edit Record Modal Handlers
+      document.getElementById('editRecCancel').addEventListener('click', () => {
+        document.getElementById('editRecModal').classList.add('hidden');
+      });
+      document.getElementById('editRecForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const upd = {
+          id: editingRecordId,
+          clinic: toTrUpper(document.getElementById('editRecClinic').value.trim()),
+          waybillNo: toTrUpper(document.getElementById('editRecWaybill').value.trim()),
+          receiver: toTrUpper(document.getElementById('editRecReceiver').value.trim()),
+          notes: toTrUpper(document.getElementById('editRecNotes').value.trim())
+        };
+        const applyLocal = () => {
+          const r = state.records.find((x) => x.id === upd.id);
+          if (r) Object.assign(r, upd);
+          saveState();
+          document.getElementById('editRecModal').classList.add('hidden');
+          if (currentUser && currentUser.role === 'admin') renderAdminDashboard(); else renderSalesViews();
+          showToast('Kayıt güncellendi!');
+        };
+        if (state.webhookUrl && sessionToken) {
+          apiCall('updateRecord', { record: upd }).then((res) => {
+            if (res && res.ok) applyLocal();
+            else showToast((res && res.error) || 'Güncellenemedi.', 'error');
+          });
+        } else {
+          applyLocal();
+        }
+      });
+
+      // Rename Region Modal Handlers
+      document.getElementById('editRegionCancel').addEventListener('click', () => {
+        document.getElementById('editRegionModal').classList.add('hidden');
+      });
+      document.getElementById('editRegionForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newName = document.getElementById('editRegionInput').value.trim();
+        if (!newName || !editingRegionOldName) return;
+        const applyLocal = () => {
+          state.regions = state.regions.map((r) => (r === editingRegionOldName ? newName : r));
+          state.users.forEach((u) => { if (u.region === editingRegionOldName) u.region = newName; });
+          state.records.forEach((r) => { if (r.region === editingRegionOldName) r.region = newName; });
+          saveState();
+          populateRegionSelects();
+          populateAdminRepFilter();
+          renderAdminManage();
+          document.getElementById('editRegionModal').classList.add('hidden');
+          showToast('Bölge adı güncellendi!');
+        };
+        if (state.webhookUrl && sessionToken) {
+          apiCall('renameRegion', { oldName: editingRegionOldName, newName }).then((res) => {
+            if (res && res.ok) applyLocal();
+            else showToast((res && res.error) || 'Bölge güncellenemedi.', 'error');
+          });
+        } else {
+          applyLocal();
+        }
+      });
+
+      // Edit User Modal Handlers
+      document.getElementById('editUserCancel').addEventListener('click', () => {
+        document.getElementById('editUserModal').classList.add('hidden');
+      });
+      document.getElementById('editUserForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const role = document.getElementById('editUserRole').value;
+        const updUser = {
+          id: editingUserId,
+          fullName: document.getElementById('editUserFullName').value.trim(),
+          username: document.getElementById('editUserUsername').value.trim().toLowerCase(),
+          role,
+          region: role === 'admin' ? 'Tüm Bölgeler' : document.getElementById('editUserRegion').value
+        };
+        const applyLocal = () => {
+          const u = state.users.find((x) => x.id === updUser.id);
+          if (u) Object.assign(u, updUser);
+          saveState();
+          populateAdminRepFilter();
+          renderAdminManage();
+          document.getElementById('editUserModal').classList.add('hidden');
+          showToast('Kullanıcı bilgileri güncellendi!');
+        };
+        if (state.webhookUrl && sessionToken) {
+          apiCall('updateUser', { user: updUser }).then((res) => {
+            if (res && res.ok) {
+              state.users = res.users || state.users;
+              applyLocal();
+            } else {
+              showToast((res && res.error) || 'Kullanıcı güncellenemedi.', 'error');
+            }
+          });
+        } else {
+          applyLocal();
+        }
+      });
+
+      // Auto-uppercase on edit modal inputs too
+      ['editRecClinic', 'editRecWaybill', 'editRecReceiver', 'editRecNotes'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          const s = el.selectionStart, e2 = el.selectionEnd;
+          const up = toTrUpper(el.value);
+          if (el.value !== up) { el.value = up; try { el.setSelectionRange(s, e2); } catch (er) {} }
+        });
+      });
+
+      // Restore saved session on page reload (NO more kicked-to-login!)
+      (function restoreSavedSession() {
+        const saved = loadSession();
+        if (saved && saved.user && saved.user.id) {
+          sessionToken = saved.token || '';
+          currentUser = saved.user;
+          enterApp();
+          if (state.webhookUrl && sessionToken) refreshServerData();
+        }
+      })();
 
       // Lightbox Close
       document.getElementById('lightboxClose').addEventListener('click', () => {
